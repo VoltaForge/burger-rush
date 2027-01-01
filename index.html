@@ -1,0 +1,650 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Burger Rush</title>
+<meta name="claude:search" content="Burger Rush is a restaurant time-management game. The player shops for ingredients, grills patties, builds burgers and serves customers over 7 in-game days, and customers leave star reviews based on speed, accuracy and food quality. Bright cartoon diner in yellow and ketchup red. Similar to cooking and diner dash style games.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<style>
+:root{color-scheme:light;--sun:#ffc72e;--red:#d92b21;--deep:#8f1710;--ink:#3a1410;--paper:#fffdf6;--mint:#bfe8dd;--good:#1f8a3b;--steel:#cfd6d8}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:var(--sun);color:var(--ink);font:600 16px/1.4 ui-rounded,"SF Pro Rounded","Arial Rounded MT Bold",Nunito,"Trebuchet MS",sans-serif;overflow-x:hidden;-webkit-user-select:none;user-select:none}
+button{font:inherit;color:inherit;border:0;background:none;padding:0;cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+button:focus-visible{outline:4px solid #1457d9;outline-offset:2px}
+button:disabled{cursor:default}
+svg{display:block}
+h1,h2,h3,p{margin:0}
+[hidden]{display:none!important}
+.big{white-space:nowrap;min-height:52px;padding:10px 24px;border-radius:16px;background:var(--red);color:#fff;font-size:19px;box-shadow:0 5px 0 var(--deep)}
+.big:active{transform:translateY(4px);box-shadow:0 1px 0 var(--deep)}
+.big:disabled{background:#8d7a74;box-shadow:0 5px 0 #655550}
+.alt{background:var(--paper);color:var(--ink);box-shadow:0 5px 0 #c98f00}
+.view{min-height:100%}
+.awning{height:34px;background:repeating-linear-gradient(90deg,var(--red) 0 36px,#fff 36px 72px);-webkit-mask:radial-gradient(circle at 18px 16px,#000 18px,transparent 18.5px) 0 0/36px 100%,linear-gradient(#000 0 0) 0 0/100% 17px no-repeat;mask:radial-gradient(circle at 18px 16px,#000 18px,transparent 18.5px) 0 0/36px 100%,linear-gradient(#000 0 0) 0 0/100% 17px no-repeat;flex:none}
+
+/* title */
+#title{display:flex;flex-direction:column;background:repeating-conic-gradient(from 4deg at 68% 62%,#ffc72e 0 10deg,#ffd75e 10deg 20deg)}
+#title main{flex:1;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.15fr);align-items:center;gap:16px;width:100%;max-width:1180px;margin:auto;padding:12px 5vw 24px}
+#title h1{font-size:clamp(46px,9vw,104px);line-height:.92;color:var(--red);text-shadow:0 4px 0 #fff,0 9px 0 var(--deep);margin-bottom:22px}
+#title p{max-width:32ch;font-size:17px;margin-bottom:20px}
+#title .btns{display:flex;flex-wrap:wrap;gap:14px}
+#hero svg{width:100%;max-height:72vh;overflow:visible}
+
+/* play */
+#play{height:100%;min-height:340px;display:grid;grid-template-rows:auto minmax(0,1fr) auto;position:relative;overflow:hidden}
+.hud{display:flex;align-items:center;gap:6px 18px;padding:4px max(12px,2vw);background:var(--deep);color:#fff;min-height:48px;font-size:17px;white-space:nowrap}
+.hud b{font-size:19px;font-variant-numeric:tabular-nums}
+.hud .sp{flex:1}
+.ico{width:44px;height:44px;display:grid;place-items:center;border-radius:12px;color:#fff}
+.ico:hover{background:#ffffff22}
+.stars{color:#ffc72e;letter-spacing:1px}
+#hall{position:relative;display:flex;flex-direction:column;min-height:0;background:linear-gradient(#ffc72e 0 0)}
+#hall .win{position:absolute;inset:0 0 14px;width:100%;height:calc(100% - 14px)}
+#hall .awning{position:relative;z-index:1}
+#guests{position:relative;flex:1;min-height:0;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));width:100%;max-width:1160px;margin:-14px auto 0;padding:0 8px;z-index:2}
+.guest{position:relative;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;height:100%;min-height:0}
+.guest .bub{position:relative;background:#fff;border-radius:16px;padding:5px 8px;width:min(100% - 8px,150px);text-align:center;box-shadow:0 3px 0 #0002;z-index:3;margin-bottom:6px}
+.guest .bub .o{display:flex;align-items:center;justify-content:center;gap:4px;height:clamp(44px,11vh,84px)}
+.guest .bub .o svg{height:100%;width:auto;max-width:62%}
+.guest .bub .o svg+svg{max-width:36%;height:80%}
+.guest .bub .say{font-size:15px;line-height:1.15;display:grid;place-content:center;min-height:clamp(44px,11vh,84px)}
+.guest .bub .say i{font-style:normal;font-size:26px;line-height:1.1}
+.bar{height:9px;border-radius:9px;background:#e7ded2;overflow:hidden;margin-top:4px}
+.bar i{display:block;height:100%;background:var(--good);border-radius:9px;transform-origin:left}
+.guest .who{height:46%;min-height:0;flex:0 1 auto}
+.guest .who svg{height:100%;width:auto;max-width:100%;animation:bob 1.6s ease-in-out infinite}
+.guest.in{animation:come .35s ease-out}
+.guest .coin{position:absolute;bottom:4%;z-index:5;background:var(--sun);border:3px solid #a86c00;border-radius:20px;padding:2px 10px;font-size:18px;animation:coin 1.7s ease-out both}
+.guest.can:hover .who{filter:brightness(1.06)}
+@keyframes bob{50%{transform:translateY(3px)}}
+@keyframes come{from{transform:translateX(-50px);opacity:0}}
+@keyframes coin{0%{transform:translateY(20px) scale(.4)}20%{transform:translateY(-10px) scale(1.15)}100%{transform:translateY(-14px)}}
+.counter{position:relative;z-index:3;height:22px;background:linear-gradient(#fff 0 5px,#e9eef0 5px 11px,var(--red) 11px);flex:none}
+#line{background:#fff;color:var(--ink);border-radius:12px;padding:1px 9px;font-size:14px}
+#kitchen{background:var(--red);padding:8px max(8px,1.4vw) 12px;position:relative}
+#stations{display:grid;grid-template-columns:1.15fr .62fr 1.1fr 2fr;gap:10px;max-width:1200px;margin:auto;height:clamp(150px,36vh,320px)}
+.st{border-radius:16px;padding:6px;display:grid;gap:6px;min-height:0}
+#grill{background:#40474a;grid-template-columns:1fr 1fr;grid-template-rows:1fr 1fr;box-shadow:inset 0 0 0 4px #8b9599}
+.slot{container-type:size;position:relative;border-radius:12px;display:grid;place-items:center;min-height:0;overflow:hidden;background:repeating-linear-gradient(90deg,#23282a 0 7px,#2f3638 7px 14px);color:#fff}
+.slot .ring{position:absolute;width:min(92cqw,92cqh);aspect-ratio:1;border-radius:50%;background:conic-gradient(var(--c) calc(var(--p)*1turn),#0008 0);-webkit-mask:radial-gradient(closest-side,transparent 80%,#000 81%);mask:radial-gradient(closest-side,transparent 80%,#000 81%)}
+.slot .food{width:min(64cqw,64cqh);aspect-ratio:1;display:grid;place-items:center}
+.slot .food svg{width:100%;height:100%}
+.slot .tag{position:absolute;bottom:3px;font-size:13px;line-height:1;background:#000b;padding:4px 8px;border-radius:9px}
+.slot.done .tag{background:var(--good)}
+.slot.burn .tag{background:#b3140b}
+.slot.burn .food{animation:shake .25s linear infinite}
+@keyframes shake{25%{transform:translateX(-2px)}75%{transform:translateX(2px)}}
+.slot .hint{font-size:13px;line-height:1.3;color:#dfe6e8}
+#fryer{background:var(--steel);grid-template-rows:1fr 1fr;box-shadow:inset 0 0 0 4px #96a1a5}
+#fryer .slot{background:linear-gradient(#b9720e,#8f5206)}
+#fryer .slot:disabled{background:#8e999d}
+#fryer .slot:disabled .hint{color:#1c2426}
+#bins{background:var(--mint);grid-template-columns:1fr 1fr;grid-template-rows:1fr 1fr}
+.bin{position:relative;border-radius:12px;background:var(--paper);display:flex;flex-direction:column;align-items:center;justify-content:center;min-height:0;box-shadow:0 3px 0 #7db5a8;font-size:14px;line-height:1.2;overflow:hidden}
+.bin:active{transform:translateY(2px);box-shadow:none}
+.bin svg{height:48%;width:auto;max-width:80%}
+.bin.out{background:#d9d3cb;color:#5a4d48}.bin.out svg{opacity:.35}
+.bin.on{box-shadow:inset 0 0 0 4px var(--good)}
+#trays{background:#ffb703;grid-template-columns:repeat(3,1fr)}
+.trayw{position:relative;display:grid;min-height:0}
+.tray{position:relative;border-radius:12px;background:#f8e3c0;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;padding:4px 4px 26px;min-height:0;overflow:hidden}
+.tray::after{content:"";position:absolute;left:8%;right:8%;bottom:12px;height:12px;border-radius:4px 4px 12px 12px;background:#a5552a}
+.tray.sel{background:#fff;box-shadow:0 0 0 4px var(--ink)}
+.tray .t{flex:1;display:flex;align-items:flex-end;justify-content:center;width:100%;min-height:0;gap:2px}
+.tray .t svg{max-height:100%;width:auto;max-width:66%;height:100%}
+.tray .t svg+svg{max-width:34%;height:72%}
+.tray .t span{align-self:center;font-size:14px;line-height:1.25;color:#6b4a35;text-align:center}
+.toss{position:absolute;top:0;right:0;width:44px;height:44px;display:grid;place-items:center;color:var(--ink)}
+.toss svg{background:#fff;border-radius:9px;box-shadow:0 1px 3px #0005;padding:4px;width:30px;height:30px}
+#msg{position:absolute;left:50%;bottom:calc(100% + 6px);transform:translateX(-50%);background:var(--ink);color:#fff;border-radius:14px;padding:7px 16px;font-size:15px;line-height:1.3;z-index:8;width:max-content;max-width:min(94vw,560px);display:flex;align-items:center;gap:12px}
+#msg button{min-height:36px;padding:0 12px;border-radius:10px;background:var(--sun);color:var(--ink);white-space:nowrap}
+.glow{animation:glow .8s ease-in-out infinite alternate}
+@keyframes glow{from{box-shadow:0 0 0 3px #1457d9}to{box-shadow:0 0 0 7px #1457d9}}
+.over{position:absolute;inset:0;z-index:20;background:#3a1410d9;display:grid;place-items:center;padding:16px}
+.over>div{background:var(--paper);border-radius:24px;padding:24px;text-align:center;max-width:420px}
+.over h2{font-size:32px;margin-bottom:6px}.over .btns{display:flex;flex-wrap:wrap;gap:12px;justify-content:center;margin-top:18px}
+
+/* shop, review, end */
+.page{display:flex;flex-direction:column;min-height:100%}
+.page main{width:100%;max-width:1120px;margin:0 auto;padding:14px 16px 20px;flex:1}
+.page h1{font-size:clamp(30px,5vw,46px);line-height:1.05;margin-bottom:6px}.stars s{text-decoration:none;opacity:.28}
+.top{display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:space-between;gap:8px 24px;margin-bottom:14px}
+.top p{font-size:16px;max-width:60ch}
+.goal{font-size:15px}
+#shelf{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+.item{background:var(--paper);border-radius:18px;padding:10px 12px;display:grid;grid-template-columns:64px minmax(0,1fr);gap:4px 12px;align-items:center;box-shadow:0 4px 0 #d99b00}
+.item>svg{width:64px;height:54px}
+.item h3{font-size:18px;line-height:1.15}
+.item small{font-size:14px;line-height:1.3;display:block}
+.step{grid-column:1/-1;display:grid;grid-template-columns:48px minmax(0,1fr) 48px 56px;gap:6px;align-items:center;text-align:center}
+.step button{height:44px;border-radius:12px;background:var(--mint);font-size:20px}
+.step button:disabled{opacity:.4}
+.step output{font-size:21px;font-variant-numeric:tabular-nums}
+.foot{position:sticky;bottom:0;background:var(--deep);color:#fff;padding:10px 16px 14px;z-index:5}
+.foot>div{max-width:1088px;margin:auto;display:flex;align-items:center;justify-content:space-between;gap:12px 20px}
+.foot b{font-size:21px}.foot p{line-height:1.25}
+.cols{display:grid;grid-template-columns:minmax(0,.8fr) minmax(0,1.2fr);gap:18px;align-items:start}
+.rcpt{background:#fff;padding:18px 18px 26px;-webkit-mask:conic-gradient(from -45deg at bottom,#0000,#000 1deg 89deg,#0000 90deg) 50%/16px 100%;mask:conic-gradient(from -45deg at bottom,#0000,#000 1deg 89deg,#0000 90deg) 50%/16px 100%}
+.rcpt div{display:flex;justify-content:space-between;gap:12px;padding:4px 0;font-variant-numeric:tabular-nums}
+.rcpt .sum{border-top:3px dashed var(--ink);margin-top:8px;padding-top:10px;font-size:23px}
+.rcpt .note{font-size:14px;color:#6b4a35}
+.tip{background:var(--red);color:#fff;border-radius:18px;padding:14px 16px;margin-top:16px}
+.tip h3{font-size:19px;line-height:1.2;margin-bottom:4px}
+.rev{display:grid;grid-template-columns:52px minmax(0,1fr);gap:0 10px;background:var(--paper);border-radius:16px;padding:8px 12px;margin-bottom:8px;align-items:center}
+.rev svg{width:52px;height:56px}
+.rev .stars{color:#a35c00}
+.rev p{font-size:16px;line-height:1.3}
+.rep{font-size:18px;margin-bottom:10px}
+.fig{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin:18px 0}
+.fig div{background:var(--paper);border-radius:18px;padding:14px;font-size:15px}
+.fig b{display:block;font-size:clamp(26px,5vw,44px);line-height:1.1}
+
+@media(min-width:900px) and (min-height:640px){#shelf{gap:18px;margin-top:24px}.item{grid-template-columns:112px minmax(0,1fr);padding:20px;gap:14px 18px}.item>svg{width:112px;height:92px}.item h3{font-size:22px}}
+@media(max-width:760px){#shelf{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:620px){
+ .cols{grid-template-columns:minmax(0,1fr)}
+ #title main{grid-template-columns:minmax(0,1fr);align-content:center}#hero{order:-1}#hero svg{max-height:38vh}
+ .hud{gap:4px 10px;font-size:15px;padding-inline:8px}.hud b{font-size:16px}.hud .lng{display:none}
+}
+@media(max-width:480px){.item{grid-template-columns:44px minmax(0,1fr);padding:10px 8px;gap:4px 8px}.item>svg{width:44px;height:40px}.item h3{font-size:16px}.step{grid-template-columns:44px minmax(0,1fr) 44px}.step .five{display:none}.foot>div{gap:10px}.big{padding-inline:16px;font-size:17px}}
+@media(max-width:620px) and (orientation:portrait){
+ #stations{grid-template-columns:1.7fr 1fr;grid-template-rows:1.15fr .72fr 1.3fr;grid-template-areas:"t t" "b b" "g f";height:min(54vh,440px)}
+ #grill{grid-area:g}#fryer{grid-area:f}#bins{grid-area:b;grid-template-columns:repeat(4,1fr);grid-template-rows:1fr}#trays{grid-area:t}
+ .guest .bub{padding:4px}.guest .bub .say{font-size:13px}
+}
+@media(max-height:520px) and (orientation:landscape){
+ .hud{min-height:44px;padding-block:0}
+ .awning{height:22px}
+ .guest{flex-direction:row;align-items:flex-end;gap:2px}
+ .guest .who{height:96%;order:0;max-width:48%}.guest .who svg{width:100%}
+ .guest .bub{order:1;align-self:flex-start;margin:16px 0 0;width:54%;padding:4px 6px}
+ .guest .bub .o,.guest .bub .say{height:clamp(44px,15vh,64px);min-height:0}.guest .bub .say{font-size:13px}.guest .bub .say i{font-size:19px}
+ .counter{height:14px}
+ #kitchen{padding-block:5px 7px}#stations{height:clamp(150px,47vh,220px)}
+ .bin{font-size:13px}
+ #title h1{font-size:clamp(40px,9vw,72px);margin-bottom:16px}#title p{margin-bottom:12px}
+ .page h1{font-size:28px}
+}
+@media(prefers-reduced-motion:reduce){*{animation-duration:.01ms!important;animation-iteration-count:1!important}}
+</style>
+</head>
+<body>
+
+<section id="title" class="view" style="min-height:100%">
+  <div class="awning"></div>
+  <main>
+    <div>
+      <h1>Burger Rush</h1>
+      <p>Your diner, seven days. Shop in the morning, cook to order, and earn the reviews you deserve.</p>
+      <div class="btns"><button class="big" id="cont" hidden></button><button class="big" id="new">New game</button></div>
+    </div>
+    <div id="hero"></div>
+  </main>
+</section>
+
+<section id="shop" class="page" hidden>
+  <div class="awning"></div>
+  <main>
+    <div class="top"><div><h1 id="shopH"></h1><p id="shopP"></p></div><p class="goal" id="shopG"></p></div>
+    <div id="shelf"></div>
+  </main>
+  <div class="foot"><div><p id="bill"></p><button class="big alt" id="open">Open up</button></div></div>
+</section>
+
+<section id="play" hidden>
+  <div class="hud">
+    <span>Day <b id="hDay"></b></span><span><span class="lng">Closes in </span><b id="hTime"></b></span><span id="line" hidden></span><span class="sp"></span>
+    <span><b id="hCash"></b></span><span><span class="stars">★</span> <b id="hRep"></b></span>
+    <button class="ico" id="mute"></button>
+    <button class="ico" id="pause" aria-label="Pause"><svg width="24" height="24" fill="currentColor"><rect x="5" y="4" width="5" height="16" rx="1.5"/><rect x="14" y="4" width="5" height="16" rx="1.5"/></svg></button>
+  </div>
+  <div id="hall">
+    <svg class="win" viewBox="0 0 1200 300" preserveAspectRatio="xMidYMax slice" aria-hidden="true">
+      <rect width="1200" height="300" fill="#ffc72e"/>
+      <g id="panes"></g>
+    </svg>
+    <div class="awning"></div>
+    <div id="guests"></div>
+    <div class="counter"></div>
+  </div>
+  <div id="kitchen">
+    <div id="msg" role="status" hidden></div>
+    <div id="stations">
+      <div class="st" id="grill"></div><div class="st" id="fryer"></div><div class="st" id="bins"></div><div class="st" id="trays"></div>
+    </div>
+  </div>
+  <div class="over" id="paused" hidden><div><h2>Paused</h2><p>The grill is on hold and nobody is getting impatient.</p><div class="btns"><button class="big" id="resume">Resume</button><button class="big alt" id="quit">Quit to title</button></div><p style="font-size:14px;margin-top:14px">Quitting restarts this day from the morning.</p></div></div>
+</section>
+
+<section id="review" class="page" hidden>
+  <div class="awning"></div>
+  <main>
+    <div class="top"><h1 id="revH"></h1><p id="revRep" class="rep"></p></div>
+    <div class="cols"><div><div class="rcpt" id="rcpt"></div><div class="tip" id="tip"></div></div><div id="revs"></div></div>
+  </main>
+  <div class="foot"><div><p id="revG"></p><button class="big alt" id="next"></button></div></div>
+</section>
+
+<section id="end" class="page" hidden>
+  <div class="awning"></div>
+  <main><h1 id="endH"></h1><p id="endP" style="font-size:18px;margin-top:8px;max-width:60ch"></p><div class="fig" id="endF"></div><div id="endB"></div>
+  <div style="display:flex;flex-wrap:wrap;gap:14px;margin-top:18px"><button class="big" id="again"></button><button class="big alt" id="fresh">New game</button></div></main>
+</section>
+
+<script>
+{
+/* ---------- balance: every tunable number lives here ---------- */
+const CONFIG={
+  days:7,startCash:100,rent:10,goalStars:4,goalCash:350,
+  daySeconds:180,lastArrival:165,
+  customers:[8,9,10,12,13,14,16],maxRepBonus:2,
+  price:{burger:6,fries:3},
+  cost:{bun:.5,patty:1,cheese:.4,lettuce:.3,tomato:.3,potato:.5},
+  fresh:['bun','lettuce','tomato'],          // thrown away each night
+  patty:{done:5,burn:9,char:12},             // seconds per side
+  fries:{done:6,burn:10,char:13},
+  patience:[60,58,56,54,52,51,50],patienceSpread:.12,
+  topping:[.5,.55,.55,.6,.6,.65,.65],        // chance of each topping, by day
+  friesFrom:2,friesChance:.6,
+  wrong:{topping:30,fries:40},               // accuracy points lost
+  tips:{5:2,4:1},
+  speedScale:150,                            // full speed marks with 2/3 of patience left
+  startRep:3,repWindow:20,reactSeconds:1.8,slots:4,grill:4,fryer:2,trays:3
+};
+const NAMES={bun:'Bun',patty:'Patty',cheese:'Cheese',lettuce:'Lettuce',tomato:'Tomato',potato:'Potato'};
+const TOPS=['cheese','lettuce','tomato'];
+const $=i=>document.getElementById(i),rnd=n=>Math.floor(Math.random()*n),pick=a=>a[rnd(a.length)];
+const clamp=(v,a,b)=>Math.max(a,Math.min(b,v)),money=n=>(n<0?'−$':'$')+Math.abs(n).toFixed(2).replace(/\.00$/,''),r2=n=>Math.round(n*100)/100;
+const plural=(n,w)=>n+' '+w+(n===1?'':'s');
+
+/* ---------- review wording ---------- */
+const SAY={
+  good:{
+    speed:['Food was in my hands before I found my wallet.','Seriously quick service.','Hardly any wait at all.','Ordered, blinked, served. Impressive.','Perfect stop for a short lunch break.'],
+    accuracy:['Exactly what I asked for, down to the last topping.','They got my order spot on.','No mix-ups. They actually listened.','My burger came just the way I ordered it.','Every topping right. That is rarer than you think.'],
+    quality:['Cooked just right. I would order it again tomorrow.','That patty was juicy and perfectly browned.','Really tasty. Whoever runs that grill knows how.','Proper cooking, not a burnt edge in sight.','Hot, fresh and cooked perfectly.'],
+    plain:['A decent meal overall.','Pretty good. I would come back.','Solid burger place.','A nice enough lunch.','Good, with a little room to improve.']},
+  bad:{
+    speed:['I waited far too long for my food.','Slow service. I nearly gave up.','My lunch break was over by the time I ate.','The wait really spoiled it for me.','I had time to memorise the whole menu.'],
+    raw:['My {i} undercooked. Not okay.','The {i} still raw inside.','Needed more time cooking: the {i} not done.','I had to stop eating. The {i} undercooked.','Someone rushed it. The {i} half raw.'],
+    burnt:['The {i} burnt.','All I could taste was char. The {i} overcooked.','The {i} left cooking far too long.','Dry and blackened: the {i} burnt.','Somebody forgot about my food. The {i} burnt.'],
+    missing:['I ordered {i} and got none.','Where was my {i}?','They forgot the {i}.','My order came without the {i}.','No {i}, even though I asked for it.'],
+    extra:['I did not ask for {i}, but there it was.','They added {i} I never ordered.','Surprise {i}. I did not want {i}.','My order had {i} in it by mistake.','Please read the order. I said no {i}.'],
+    left:['I gave up waiting and left hungry.','Never got my food. I walked out.','Stood there for ages and nobody served me.','Left with nothing. Far too slow.','I ran out of patience before they made my burger.'],
+    soldout:['They ran out of food before my turn.','Sold out! I left hungry.','How does a burger place run out of burgers?','They closed early with me still in line.','Nothing left to eat. Disappointing.']},
+  but:{speed:' It took a while, though.',raw:' The {i} a little underdone, though.',burnt:' The {i} a bit overdone, though.',missing:' They forgot the {i}, though.',extra:' I did not order {i}, though.'}
+};
+const QUICK={speed:'That was quick!',accuracy:'Just as I ordered!',quality:'So tasty!',plain:'Thanks!',bspeed:'Finally…',raw:"It's raw!",burnt:"It's burnt!",missing:'Where is my {i}?',extra:'I said no {i}!',left:"I'm leaving!"};
+const FACE={1:'😡',2:'😞',3:'😐',4:'🙂',5:'😍'};
+const TIPS={
+  speed:['Slow service','Put patties on the grill before the next customer orders, and use all three trays at once.'],
+  raw:['Undercooked food','Wait for the ring to turn green before you flip, and again before you lift.'],
+  burnt:['Burnt food','Only cook as much as you can watch. Lift food while the ring is still green.'],
+  missing:['Missing items','Compare the tray with the order bubble before you serve, and stock every topping.'],
+  extra:['Unwanted extras','Tap an ingredient again to take it off the tray before you serve.'],
+  soldout:['Running out of food','Buy at least one bun and one patty per expected customer, plus a few spare.']};
+
+/* ---------- state (plain JSON, so it can be saved and restored) ---------- */
+let S=null,start=null,view='title',paused=false,muted=false;
+const KEY='burger-rush-save';
+const store={get(k){try{return localStorage.getItem(k)}catch{return null}},set(k,v){try{localStorage.setItem(k,v)}catch{}},del(k){try{localStorage.removeItem(k)}catch{}}};
+const clone=o=>JSON.parse(JSON.stringify(o));
+const save=()=>store.set(KEY,JSON.stringify({S,start}));
+function readSave(){try{const d=JSON.parse(store.get(KEY));return d&&d.S&&d.start&&d.S.stock?d:null}catch{return null}}
+
+const rep=()=>{const r=S.reviews.slice(-CONFIG.repWindow);return r.length?r.reduce((a,b)=>a+b.stars,0)/r.length:CONFIG.startRep};
+const rep1=()=>Math.floor(rep()*10+1e-6)/10;   // rounded down, so a shown 4.0 always meets the goal
+const crowd=()=>CONFIG.customers[S.day-1]+clamp(Math.round(rep()-3),-CONFIG.maxRepBonus,CONFIG.maxRepBonus);
+const hasFries=()=>S.day>=CONFIG.friesFrom;
+const cartCost=()=>r2(Object.keys(S.cart).reduce((a,k)=>a+S.cart[k]*CONFIG.cost[k],0));
+
+function newGame(){
+  S={phase:'shop',day:1,cash:CONFIG.startCash,stock:{bun:0,patty:0,cheese:0,lettuce:0,tomato:0,potato:0},reviews:[],served:0,taught:false};
+  morning();
+}
+function morning(){S.phase='shop';S.cart={};start=clone(S);save();show('shop')}
+function newTray(){return {bun:0,cheese:0,lettuce:0,tomato:0,patty:null,fries:null}}
+function openDay(){
+  const cost=cartCost();if(cost>S.cash)return;
+  for(const k in S.cart)S.stock[k]+=S.cart[k];
+  S.cash=r2(S.cash-cost);
+  const n=crowd(),gap=CONFIG.lastArrival/n;
+  S.log={rev:0,tips:0,bought:cost,waste:0,from:S.reviews.length,rep:rep()};
+  S.cart={};S.t=0;S.arr=Array.from({length:n},(_,i)=>i?gap*(i+(Math.random()-.5)*.6):0);
+  S.line=[];S.slots=Array(CONFIG.slots).fill(null);S.grill=Array(CONFIG.grill).fill(null);S.fry=Array(CONFIG.fryer).fill(null);
+  S.trays=Array.from({length:CONFIG.trays},newTray);S.sel=0;S.tut=S.day===1&&!S.taught;S.nid=0;
+  S.phase='open';paused=false;show('play');
+}
+let lastLook=-1;
+function makeGuest(){
+  const d=S.day-1,o={};
+  for(const k of TOPS)o[k]=Math.random()<CONFIG.topping[d]?1:0;
+  o.fries=hasFries()&&Math.random()<CONFIG.friesChance?1:0;
+  if(S.tut&&!S.nid)Object.assign(o,{cheese:1,lettuce:1,tomato:0});
+  let h=rnd(6);if(h===lastLook)h=(h+1)%6;lastLook=h;
+  const m=CONFIG.patience[d]*(1+(Math.random()*2-1)*CONFIG.patienceSpread);
+  return {id:++S.nid,o,max:m,left:m,st:'wait',rt:0,look:{h,s:rnd(5),c:rnd(6),k:rnd(6),g:Math.random()<.25?1:0}};
+}
+
+/* ---------- cooking and scoring ---------- */
+const doneness=(t,c)=>t<c.done?{q:100*(t/c.done)**1.5,k:'raw'}:t<=c.burn?{q:100,k:'ok'}:{q:Math.max(0,100-25*(t-c.burn)),k:'burnt'};
+function cookedPatty(p){const a=doneness(p.a,CONFIG.patty),b=doneness(p.b,CONFIG.patty),w=a.q<=b.q?a:b;return {q:(a.q+b.q)/2,k:a.k==='ok'&&b.k==='ok'?'ok':w.k==='ok'?(a.k==='ok'?b.k:a.k):w.k}}
+function judge(g,tr){
+  const o=g.o,missing=[],extra=[];let acc=100;
+  for(const k of [...TOPS,'fries']){const want=!!o[k],got=!!tr[k];if(want!==got){acc-=k==='fries'?CONFIG.wrong.fries:CONFIG.wrong.topping;(want?missing:extra).push(k)}}
+  const parts=[{i:'patty was',...tr.patty}];if(o.fries&&tr.fries)parts.push({i:'fries were',...tr.fries});
+  const low=parts.reduce((a,b)=>b.q<a.q?b:a);
+  const sc={speed:clamp(g.left/g.max*CONFIG.speedScale,0,100),accuracy:Math.max(0,acc),quality:parts.reduce((a,b)=>a+b.q,0)/parts.length};
+  const avg=(sc.speed+sc.accuracy+sc.quality)/3,stars=clamp(Math.round(avg/20),1,5);
+  const worst=Object.keys(sc).reduce((a,b)=>sc[b]<sc[a]?b:a);
+  const flaw=worst==='speed'?{k:'speed',i:''}:worst==='quality'?{k:low.k,i:low.i}:missing.length?{k:'missing',i:missing.sort((a,b)=>(b==='fries')-(a==='fries'))[0]}:{k:'extra',i:extra[0]};
+  let text,quick,issue=null;
+  const fill=s=>s.replaceAll('{i}',flaw.i);
+  if(stars>=4){
+    const top=Math.max(...Object.values(sc)),best=top>=85?pick(Object.keys(sc).filter(k=>sc[k]>=top-1)):'plain';
+    text=pick(SAY.good[best]);quick=QUICK[best];
+    if(sc[worst]<=70){text+=fill(SAY.but[flaw.k]);issue=flaw.k}
+  }else{text=fill(pick(SAY.bad[flaw.k]));quick=fill(QUICK[flaw.k==='speed'?'bspeed':flaw.k]);issue=flaw.k}
+  return {stars,text,quick,issue,sc,look:g.look};
+}
+function pushReview(r){S.reviews.push({stars:r.stars,text:r.text,issue:r.issue,look:r.look})}
+const waste=v=>{S.log.waste=r2(S.log.waste+v)};
+const trayCost=t=>['bun',...TOPS].reduce((a,k)=>a+(t[k]?CONFIG.cost[k]:0),0)+(t.patty?CONFIG.cost.patty:0)+(t.fries?CONFIG.cost.potato:0);
+const trayEmpty=t=>!trayCost(t);
+const canMake=()=>(S.stock.bun>0||S.trays.some(t=>t.bun))&&(S.stock.patty>0||S.grill.some(Boolean)||S.trays.some(t=>t.patty));
+
+/* ---------- player actions ---------- */
+const live=()=>S&&S.phase==='open'&&!paused;
+const act={
+  grill(i){if(!live())return;const p=S.grill[i],C=CONFIG.patty;
+    if(!p){if(S.stock.patty<1)return say('You are out of patties.');S.stock.patty--;S.grill[i]={a:0,b:0,side:0};return sfx.drop()}
+    const t=p.side?p.b:p.a;
+    if(t>=C.char){S.grill[i]=null;waste(CONFIG.cost.patty);sfx.bad();return say('Burnt to charcoal. Into the bin it goes.')}
+    if(t<1)return;                             // ignore accidental double taps
+    if(!p.side){p.side=1;return sfx.flip()}
+    const tr=S.trays[S.sel];if(tr.patty){sfx.bad();return say('That tray already has a patty. Pick another tray first.')}
+    tr.patty=cookedPatty(p);S.grill[i]=null;sfx.pop()},
+  fry(i){if(!live()||!hasFries())return;const f=S.fry[i],C=CONFIG.fries;
+    if(!f){if(S.stock.potato<1)return say('You are out of potatoes.');S.stock.potato--;S.fry[i]={t:0};return sfx.drop()}
+    if(f.t>=C.char){S.fry[i]=null;waste(CONFIG.cost.potato);sfx.bad();return say('Those fries are charcoal. Into the bin.')}
+    if(f.t<1)return;
+    const tr=S.trays[S.sel];if(tr.fries){sfx.bad();return say('That tray already has fries. Pick another tray first.')}
+    tr.fries=doneness(f.t,C);S.fry[i]=null;sfx.pop()},
+  add(k){if(!live())return;const tr=S.trays[S.sel];
+    if(tr[k]){tr[k]=0;S.stock[k]++;return sfx.tick()}
+    if(S.stock[k]<1){sfx.bad();return say('You are out of '+(k==='bun'?'buns':k==='tomato'?'tomatoes':k)+'.')}
+    S.stock[k]--;tr[k]=1;sfx.tick()},
+  tray(i){if(!live())return;S.sel=i;sfx.tick()},
+  toss(i){if(!live())return;waste(trayCost(S.trays[i]));S.trays[i]=newTray();sfx.bad()},
+  serve(i){if(!live())return;const g=S.slots[i],tr=S.trays[S.sel];if(!g||g.st!=='wait')return;
+    if(!tr.bun||!tr.patty){sfx.bad();return say('The selected tray needs a bun and a cooked patty.')}
+    const r=judge(g,tr),pay=CONFIG.price.burger+(g.o.fries&&tr.fries?CONFIG.price.fries:0),tip=CONFIG.tips[r.stars]||0;
+    S.cash=r2(S.cash+pay+tip);S.log.rev+=pay;S.log.tips+=tip;S.served++;pushReview(r);
+    Object.assign(g,{st:'done',rt:CONFIG.reactSeconds,stars:r.stars,quick:r.quick,pay:pay+tip,tip});
+    S.trays[S.sel]=newTray();r.stars>=3?sfx.coin():sfx.sad();
+    if(S.tut){S.tut=false;S.taught=true;say('First burger served! More customers are on the way.')}},
+  closeEarly(){if(!live()||canMake())return;
+    for(const g of [...S.slots.filter(g=>g&&g.st==='wait'),...S.line])pushReview({stars:1,text:pick(SAY.bad.soldout),issue:'soldout',look:g.look});
+    endDay()},
+  skip(){S.tut=false;S.taught=true}
+};
+
+/* ---------- clock ---------- */
+function step(dt){
+  if(!live())return;
+  for(const p of S.grill)if(p){const k=p.side?'b':'a',o=p[k];p[k]+=dt;if(o<CONFIG.patty.done&&p[k]>=CONFIG.patty.done)sfx.ding();if(o<CONFIG.patty.burn&&p[k]>=CONFIG.patty.burn)sfx.warn()}
+  for(const f of S.fry)if(f){const o=f.t;f.t+=dt;if(o<CONFIG.fries.done&&f.t>=CONFIG.fries.done)sfx.ding();if(o<CONFIG.fries.burn&&f.t>=CONFIG.fries.burn)sfx.warn()}
+  while(S.arr.length&&S.arr[0]<=S.t){S.arr.shift();S.line.push(makeGuest())}
+  S.slots.forEach((g,i)=>{
+    if(g&&g.st==='wait'&&!S.tut){g.left-=dt;if(g.left<=0){g.left=0;Object.assign(g,{st:'done',rt:CONFIG.reactSeconds,stars:1,quick:QUICK.left,pay:0});pushReview({stars:1,text:pick(SAY.bad.left),issue:'speed',look:g.look});sfx.sad()}}
+    else if(g&&g.st==='done'){g.rt-=dt;if(g.rt<=0)S.slots[i]=null}
+    if(!S.slots[i]&&S.line.length){S.slots[i]=S.line.shift();sfx.bell()}
+  });
+  if(S.tut){if(!canMake())act.skip()}else S.t+=dt;
+  if(!S.arr.length&&!S.line.length&&S.slots.every(g=>!g))endDay();
+}
+function endDay(){
+  const L=S.log;
+  for(const t of S.trays)waste(trayCost(t));
+  waste(S.grill.filter(Boolean).length*CONFIG.cost.patty+S.fry.filter(Boolean).length*CONFIG.cost.potato);
+  for(const k of CONFIG.fresh){waste(S.stock[k]*CONFIG.cost[k]);S.stock[k]=0}
+  S.cash=r2(S.cash-CONFIG.rent);
+  S.trays=S.grill=S.fry=S.slots=S.line=S.arr=null;
+  S.phase='review';hum(0);save();show('review');
+}
+function broke(){
+  if(S.cash<0)return 'You could not cover the rent.';
+  const need=['bun','patty'].reduce((a,k)=>a+(S.stock[k]?0:CONFIG.cost[k]),0);
+  return S.cash<need?'You cannot afford the ingredients for a single burger.':'';
+}
+function nextDay(){
+  const b=broke();
+  if(b||S.day>=CONFIG.days){S.phase='end';S.lost=b;S.win=!b&&rep()>=CONFIG.goalStars&&S.cash>=CONFIG.goalCash;
+    S.win?store.del(KEY):store.set(KEY,JSON.stringify({S:start,start}));S.win?sfx.win():sfx.sad();return show('end')}
+  S.day++;morning();
+}
+
+/* ---------- drawing ---------- */
+const svg=(w,h,s,l)=>`<svg viewBox="0 0 ${w} ${h}" ${l?`role="img" aria-label="${l}"`:'aria-hidden="true"'}>${s}</svg>`;
+const pattyCol=q=>q.k==='raw'?(q.q<45?'#d9727a':'#b5625a'):q.k==='burnt'?'#241a17':'#7a3f1d';
+const L={
+  bot:y=>`<path d="M10 ${y}h80v5q0 10-12 10H22q-12 0-12-10z" fill="#e59a35"/><path d="M10 ${y}h80v4H10z" fill="#ffe0a3"/>`,
+  top:y=>`<path d="M9 ${y}Q10 ${y-30} 50 ${y-31}T91 ${y}Q91 ${y+3} 86 ${y+3}H14Q9 ${y+3} 9 ${y}z" fill="#eda23a"/><path d="M17 ${y-9}Q22 ${y-26} 46 ${y-27}Q28 ${y-22} 24 ${y-8}z" fill="#ffc873"/><g fill="#fff3d1"><ellipse cx="38" cy="${y-20}" rx="3.4" ry="2"/><ellipse cx="54" cy="${y-24}" rx="3.4" ry="2"/><ellipse cx="68" cy="${y-17}" rx="3.4" ry="2"/><ellipse cx="51" cy="${y-13}" rx="3.4" ry="2"/><ellipse cx="78" cy="${y-9}" rx="3" ry="2"/></g>`,
+  patty:(y,c)=>`<rect x="8" y="${y}" width="84" height="13" rx="6.5" fill="${c}"/><rect x="14" y="${y+2}" width="60" height="3" rx="1.5" fill="#fff" opacity=".22"/>`,
+  cheese:y=>`<path d="M8 ${y}h84l-13 5-9 9-10-9H40l-8 6-8-6z" fill="#ffc400"/><path d="M8 ${y}h84l-5 2.5H13z" fill="#ffe268"/>`,
+  tomato:y=>`<rect x="12" y="${y}" width="37" height="8" rx="4" fill="#e02c1f"/><rect x="51" y="${y}" width="37" height="8" rx="4" fill="#e02c1f"/><path d="M17 ${y+2.6}h26M56 ${y+2.6}h26" stroke="#ff8a75" stroke-width="2" stroke-linecap="round"/>`,
+  lettuce:y=>`<path d="M5 ${y+2}Q50 ${y-4} 95 ${y+2}q1 8-6 7-5 6-11 1-6 6-12 0-6 6-13 0-6 6-13 0-6 6-12 0-6 5-11-1-7 5-11-1-6 0-6-6z" fill="#58b52e"/><path d="M10 ${y+3}Q50 ${y-1} 90 ${y+3}" stroke="#a6e06a" stroke-width="2.4" fill="none"/>`
+};
+function burger(t,label){
+  let y=92,s='';
+  if(t.bun){y-=16;s+=L.bot(y)}
+  if(t.patty){y-=12;s+=L.patty(y,pattyCol(t.patty))}
+  if(t.cheese){y-=4;s+=L.cheese(y)}
+  if(t.tomato){y-=8;s+=L.tomato(y)}
+  if(t.lettuce){y-=8;s+=L.lettuce(y)}
+  if(t.bun){y-=3;s+=L.top(y)}
+  return svg(100,94,s,label);
+}
+const fryCol=q=>q.k==='raw'?'#fff0b8':q.k==='burnt'?'#4a2c14':'#ffbe2e';
+const fries=q=>{const c=fryCol(q);return svg(60,90,[[8,18],[17,6],[26,14],[34,3],[43,12],[13,26],[30,22],[39,26]].map(([x,y],i)=>`<rect x="${x}" y="${y}" width="8" height="50" rx="1.5" fill="${c}" stroke="#0003" transform="rotate(${(x-26)/5} ${x} 80)"/>`).join('')+`<path d="M4 40Q30 52 56 40L50 88H10z" fill="#d92b21"/><path d="M4 40Q30 52 56 40L55 47Q30 58 5 47z" fill="#ff6a55"/><circle cx="30" cy="69" r="8" fill="#ffc72e"/>`)};
+const ICON={
+  bun:()=>svg(100,60,L.bot(42)+L.top(39)),
+  patty:()=>svg(100,60,`<ellipse cx="50" cy="35" rx="40" ry="20" fill="#8d3a3d"/><ellipse cx="50" cy="29" rx="40" ry="19" fill="#d9727a"/><path d="M24 26q10-8 24-8M54 36q14 0 22-7" stroke="#f3a9ab" stroke-width="4" stroke-linecap="round" fill="none"/>`),
+  cheese:()=>svg(100,60,`<path d="M8 32L76 6l16 24z" fill="#ffe268"/><path d="M8 32h84v22H8z" fill="#ffc400"/><circle cx="30" cy="44" r="5" fill="#e09c00"/><circle cx="58" cy="40" r="4" fill="#e09c00"/><circle cx="76" cy="47" r="4.5" fill="#e09c00"/>`),
+  lettuce:()=>svg(100,60,`<path d="M50 56C16 58 8 40 16 30 10 16 28 8 36 12 44 0 60 2 66 11 80 8 92 20 85 32 92 46 78 58 50 56z" fill="#58b52e"/><path d="M50 54V20M50 40L30 26M50 42L70 26M50 28L42 18M50 28L59 17" stroke="#b5e885" stroke-width="3.5" stroke-linecap="round" fill="none"/>`),
+  tomato:()=>svg(100,60,`<ellipse cx="50" cy="35" rx="30" ry="24" fill="#e02c1f"/><path d="M27 30q4-13 15-15" stroke="#ff8a75" stroke-width="5" stroke-linecap="round" fill="none"/><path d="M50 14l-14-2 9 6-3 9 8-6 8 6-3-9 9-6z" fill="#3f8f23"/>`),
+  potato:()=>svg(100,60,`<path d="M12 36C10 14 40 4 62 9 88 12 96 34 82 47 66 60 16 60 12 36z" fill="#c98d4a"/><path d="M22 30q6-12 22-14" stroke="#e8b87c" stroke-width="5" stroke-linecap="round" fill="none"/><g fill="#8d5a26"><circle cx="50" cy="32" r="2.6"/><circle cx="70" cy="26" r="2.6"/><circle cx="62" cy="44" r="2.6"/><circle cx="33" cy="42" r="2.6"/></g>`)
+};
+const pattyTop=(t,side)=>{const q=doneness(t,CONFIG.patty),c=t<1.5&&!side?'#d9727a':t<CONFIG.patty.done?'#b5625a':q.k==='burnt'?'#1b1412':'#7a3f1d';
+  return svg(80,80,`<ellipse cx="40" cy="44" rx="33" ry="31" fill="#0006"/><ellipse cx="40" cy="40" rx="33" ry="31" fill="${c}"/>${side?'<path d="M18 28L58 18M14 42L66 29M18 55L66 43" stroke="#0007" stroke-width="5" stroke-linecap="round"/>':'<path d="M22 32q8-12 22-12M48 56q10-2 14-12" stroke="#fff4" stroke-width="5" stroke-linecap="round" fill="none"/>'}${q.k==='burnt'?'<g fill="#fff9"><circle cx="28" cy="16" r="6"/><circle cx="42" cy="9" r="8"/><circle cx="55" cy="17" r="5"/></g>':''}`)};
+const basket=t=>{const c=fryCol(doneness(t,CONFIG.fries));return svg(80,80,`${[14,24,34,44,54,19,39,50].map((x,i)=>`<rect x="${x}" y="${14+(i%3)*5}" width="8" height="42" rx="1.5" fill="${c}" stroke="#0004"/>`).join('')}<path d="M8 36h64l-7 36H15z" fill="#dfe6e8" opacity=".55"/><path d="M8 36h64M11 48h58M13 60h54M24 36l3 36M40 36v36M56 36l-3 36" stroke="#5b666a" stroke-width="3" fill="none"/>`)};
+const SKIN=['#ffd9b8','#f0b98a','#c98556','#8f5735','#5f3822'],HAIR=['#2b1b17','#6b3a1a','#e3a32f','#b8401c','#6a6f73','#7b3fa0'],SHIRT=['#2f7fd6','#1f9d8a','#e8590c','#7048c7','#e64980','#2b8a3e'];
+function person(l,mood){
+  const s=SKIN[l.s],h=HAIR[l.c],c=SHIRT[l.k];
+  const back=[ '',`<path d="M26 46Q22 98 34 104h52q12-6 8-58z" fill="${h}"/>`,'',`<circle cx="60" cy="38" r="40" fill="${h}"/>`,'',`<circle cx="60" cy="8" r="13" fill="${h}"/>` ][l.h];
+  const front=[`<path d="M30 48Q26 14 60 14t30 34Q82 30 66 30 44 34 30 48z" fill="${h}"/>`,`<path d="M29 54Q26 14 60 14t31 40Q84 34 62 28 40 32 29 54z" fill="${h}"/>`,`<path d="M28 40Q28 12 60 12t32 28z" fill="${c}"/><path d="M58 38h42q4 0 3 5l-45 1z" fill="${c}"/><path d="M58 38h42q4 0 3 5l-45 1z" fill="#0003"/>`,`<path d="M30 46Q34 20 60 20t30 26Q76 32 60 32T30 46z" fill="${h}"/>`,'',`<path d="M29 50Q26 15 60 15t31 35Q80 30 60 28 40 30 29 50z" fill="${h}"/>`][l.h];
+  const f=[`<path d="M47 72q13 13 26 0z" fill="#7a1f18"/>`,`<path d="M49 74h22" stroke="#3a1410" stroke-width="3.5" stroke-linecap="round"/>`,`<path d="M48 79q12-11 24 0" stroke="#3a1410" stroke-width="3.5" stroke-linecap="round" fill="none"/><path d="M41 45l12 5M79 45l-12 5" stroke="#3a1410" stroke-width="3.5" stroke-linecap="round"/>`][mood];
+  return svg(120,150,`${back}<path d="M12 150Q12 104 46 101h28q34 3 34 49z" fill="${c}"/><path d="M80 102q28 6 28 48H88q4-28-8-48z" fill="#0002"/><path d="M48 84h24v18q-12 12-24 0z" fill="${s}"/><path d="M48 90q12 10 24 0v6q-12 10-24 0z" fill="#0002"/><circle cx="29" cy="58" r="7" fill="${s}"/><circle cx="91" cy="58" r="7" fill="${s}"/><path d="M30 48Q30 20 60 20t30 28v12Q90 92 60 92T30 60z" fill="${s}"/>${front}<circle cx="47" cy="57" r="4" fill="#2b1210"/><circle cx="73" cy="57" r="4" fill="#2b1210"/><circle cx="40" cy="67" r="5" fill="#ff5b4a" opacity=".28"/><circle cx="80" cy="67" r="5" fill="#ff5b4a" opacity=".28"/>${f}${l.g?'<g fill="none" stroke="#2b1210" stroke-width="3"><circle cx="47" cy="57" r="10"/><circle cx="73" cy="57" r="10"/><path d="M57 57h6"/></g>':''}`);
+}
+const starRow=n=>`<span class="stars" role="img" aria-label="${n} of 5 stars">${'★'.repeat(n)}<s>${'★'.repeat(5-n)}</s></span>`;
+const OKP={q:100,k:'ok'};
+
+$('hero').innerHTML=svg(420,340,`<ellipse cx="215" cy="312" rx="195" ry="22" fill="#d18a00" opacity=".55"/><rect x="22" y="288" width="384" height="22" rx="11" fill="#d92b21"/><rect x="22" y="288" width="384" height="8" rx="4" fill="#ff6a55"/>
+<g transform="translate(20 10) scale(3)">${L.bot(76)+L.patty(64,'#7a3f1d')+L.cheese(60)+L.tomato(52)+L.lettuce(44)+L.top(41)}</g>
+<g transform="translate(300 108) scale(1.85 2)">${fries(OKP).replace(/<\/?svg[^>]*>/g,'')}</g>`,'A tall burger with cheese, tomato and lettuce beside a box of fries');
+$('panes').innerHTML=[0,1,2].map(i=>{const x=40+i*390;return `<rect x="${x-10}" y="-10" width="360" height="236" rx="16" fill="#fff"/><rect x="${x}" y="0" width="340" height="216" rx="8" fill="#9fdcf2"/><g fill="#c9eef9">${[0,1,2,3,4].map(j=>`<rect x="${x+8+j*66}" y="${[96,60,110,74,100][(j+i*2)%5]}" width="56" height="140"/>`).join('')}</g><path d="M${x} 188q40-34 84-10 40-40 90-8 40-30 80-4 50-24 86 4v46H${x}z" fill="#6cc3a0"/><g fill="#fff"><ellipse cx="${x+90+i*50}" cy="54" rx="40" ry="13"/><ellipse cx="${x+112+i*50}" cy="44" rx="24" ry="14"/></g><path d="M${x+170} 0v216" stroke="#fff" stroke-width="9"/>`}).join('')+'<path d="M0 252h1200v48H0z" fill="#f0a500"/>';
+
+/* ---------- play view: fixed elements, contents redrawn only when they change ---------- */
+const mk=(p,cls,fn,wrap)=>{const b=document.createElement('button');b.className=cls;b.addEventListener('click',fn);p.append(b);return b};
+const gEl=[],fEl=[],cEl=[],tEl=[],xEl=[],bEl={};
+for(let i=0;i<CONFIG.slots;i++)cEl.push(mk($('guests'),'guest',()=>act.serve(i)));
+for(let i=0;i<CONFIG.grill;i++)gEl.push(mk($('grill'),'slot',()=>act.grill(i)));
+for(let i=0;i<CONFIG.fryer;i++)fEl.push(mk($('fryer'),'slot',()=>act.fry(i)));
+for(const k of ['bun',...TOPS])bEl[k]=mk($('bins'),'bin',()=>act.add(k));
+for(let i=0;i<CONFIG.trays;i++){const w=document.createElement('div');w.className='trayw';$('trays').append(w);tEl.push(mk(w,'tray',()=>act.tray(i)));
+  const x=mk(w,'toss',()=>act.toss(i));x.setAttribute('aria-label','Throw away tray '+(i+1));x.innerHTML='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13M10 11v5M14 11v5"/></svg>';xEl.push(x)}
+const memo=new WeakMap();
+function put(el,key,html,label){if(memo.get(el)===key)return false;memo.set(el,key);el.innerHTML=html();if(label)el.setAttribute('aria-label',label);return true}
+const cls=(el,c,on)=>{if(el.classList.contains(c)!==!!on)el.classList.toggle(c,!!on)};
+const txt=(el,s)=>{if(el.textContent!==s)el.textContent=s};
+
+function drawCook(el,t,C,food,verb,key){
+  const z=t<C.done?0:t<=C.burn?1:t<C.char?2:3;
+  put(el,key+z+(t<1.5?'a':''),()=>`<span class="ring"></span><span class="food">${food()}</span><span class="tag">${['Cooking',verb,'Burning!','Bin it'][z]}</span>`,['Cooking',verb+' now','Burning, '+verb,'Charcoal, throw away'][z]);
+  const r=el.firstChild;r.style.setProperty('--p',z===0?t/C.done:z===1?1-(t-C.done)/(C.burn-C.done)*.9:1);
+  r.style.setProperty('--c',['#ffc72e','#3ddc62','#ff3b2b','#ff3b2b'][z]);
+  cls(el,'done',z===1);cls(el,'burn',z>1);
+}
+const orderText=o=>'Burger with '+(TOPS.filter(k=>o[k]).join(', ')||'no toppings')+(o.fries?', and fries':'');
+function draw(){
+  if(!S||S.phase!=='open')return;
+  txt($('hDay'),String(S.day));const left=Math.max(0,Math.ceil(CONFIG.daySeconds-S.t));
+  txt($('hTime'),left?Math.floor(left/60)+':'+String(left%60).padStart(2,'0'):'Closed');
+  txt($('hCash'),money(S.cash));txt($('hRep'),rep1().toFixed(1));
+  cEl.forEach((el,i)=>{const g=S.slots[i];
+    if(!g){if(memo.get(el)!=='-'){memo.set(el,'-');el.innerHTML='';el.disabled=true;el.className='guest';el.removeAttribute('aria-label')}return}
+    const f=g.left/g.max,mood=g.st==='done'?(g.stars>3?0:g.stars>2?1:2):f>.5?0:f>.25?1:2;
+    if(put(el,g.id+g.st+mood,()=>`<div class="bub">${g.st==='done'?`<div class="say"><i>${FACE[g.stars]}</i><span>${g.quick}</span></div>`:`<div class="o">${burger({bun:1,patty:OKP,...g.o})}${g.o.fries?fries(OKP):''}</div><div class="bar"><i></i></div>`}</div><div class="who">${person(g.look,mood)}</div>${g.pay?`<span class="coin">+${money(g.pay)}</span>`:''}`,g.st==='done'?g.quick:'Serve customer '+(i+1)+': '+orderText(g.o))){
+      el.disabled=g.st==='done';el.className='guest '+(g.st==='wait'?'can':'');if(el.dataset.g!=g.id){el.dataset.g=g.id;el.classList.add('in')}}
+    if(g.st==='wait'){const b=el.querySelector('.bar i');b.style.transform=`scaleX(${f})`;b.style.background=f>.5?'#1f8a3b':f>.25?'#f08c00':'#d92b21'}
+  });
+  $('line').hidden=!S.line.length;if(S.line.length)txt($('line'),'+'+S.line.length+' in line');
+  gEl.forEach((el,i)=>{const p=S.grill[i];
+    if(!p){put(el,'e'+(S.stock.patty>0?S.stock.patty:'x'),()=>`<span class="hint">${S.stock.patty>0?'Add patty<br>'+S.stock.patty+' left':'No patties'}</span>`,'Grill slot '+(i+1)+', empty. Add patty');cls(el,'done',0);cls(el,'burn',0);return}
+    const t=p.side?p.b:p.a;drawCook(el,t,CONFIG.patty,()=>pattyTop(t,p.side),p.side?'Lift':'Flip','p'+p.side)});
+  fEl.forEach((el,i)=>{const f=S.fry[i];el.disabled=!hasFries();
+    if(!f){const k=!hasFries()?'Fries start day '+CONFIG.friesFrom:S.stock.potato>0?'Add fries<br>'+S.stock.potato+' left':'No potatoes';put(el,k,()=>`<span class="hint">${k}</span>`,'Fryer basket '+(i+1)+', empty');cls(el,'done',0);cls(el,'burn',0);return}
+    drawCook(el,f.t,CONFIG.fries,()=>basket(f.t),'Lift','f')});
+  for(const k in bEl){const el=bEl[k],n=S.stock[k];put(el,k+n,()=>ICON[k]()+`<span>${NAMES[k]} ${n}</span>`,NAMES[k]+', '+n+' left');cls(el,'out',!n&&!S.trays[S.sel][k]);cls(el,'on',S.trays[S.sel][k])}
+  tEl.forEach((el,i)=>{const t=S.trays[i];cls(el,'sel',S.sel===i);el.setAttribute('aria-pressed',S.sel===i);xEl[i].hidden=trayEmpty(t);
+    put(el,JSON.stringify(t)+(S.sel===i),()=>`<span class="t">${trayEmpty(t)?`<span>${S.sel===i?'Building here':'Tap to use'}</span>`:(trayCost(t)-(t.fries?CONFIG.cost.potato:0)?burger(t):'')+(t.fries?fries(t.fries):'')}</span>`,'Tray '+(i+1))});
+  drawMsg();
+}
+
+/* messages: tutorial first, then sold-out offer, then short notices */
+let note='',noteT=0,glowEl=null;
+function say(s){note=s;noteT=performance.now()+2600}
+function lesson(){
+  const g=S.slots.find(g=>g&&g.st==='wait');if(!g)return ['Here comes your first customer.',null];
+  const ti=S.trays.findIndex(t=>t.patty),pi=S.grill.findIndex(Boolean),p=S.grill[pi],t=S.trays[S.sel],C=CONFIG.patty;
+  if(ti>=0&&ti!==S.sel)return ['Select the tray with the patty.',tEl[ti]];
+  if(p&&ti<0){const s=p.side?p.b:p.a;
+    if(s>=C.char)return ['That one is charcoal. Tap it to bin it and start again.',gEl[pi]];
+    if(s>=C.done)return p.side?['Ring is green: tap to lift the patty onto your tray.',gEl[pi]]:['Ring is green: tap to flip the patty.',gEl[pi]]}
+  if(!p&&ti<0)return ['Tap a grill slot to start a patty.',gEl[0]];
+  for(const k of ['bun',...TOPS]){const w=k==='bun'?1:g.o[k];
+    if(w&&!t[k]&&S.stock[k])return [k==='bun'?'While it cooks, tap the bun to start the burger.':'The order bubble shows '+k+'. Add it.',bEl[k]];
+    if(!w&&t[k])return ['This order has no '+k+'. Tap it again to take it off.',bEl[k]]}
+  if(ti<0)return ['Wait for the ring to turn green.',null];
+  return ['The tray matches the order. Tap the customer to serve it.',cEl[S.slots.indexOf(g)]];
+}
+function drawMsg(){
+  let m='',btn='',fn='',gl=null;
+  if(S.tut){[m,gl]=lesson();btn='Skip tutorial';fn='skip';if(performance.now()<noteT&&note)m=note}
+  else if(!canMake()&&S.slots.some(g=>g&&g.st==='wait')){m='Sold out: you cannot make another burger.';btn='Close early';fn='closeEarly'}
+  else if(performance.now()<noteT)m=note;
+  const el=$('msg');if(glowEl!==gl){glowEl?.classList.remove('glow');glowEl=gl}
+  gl?.classList.add('glow');
+  if(memo.get(el)===m+btn)return;memo.set(el,m+btn);el.hidden=!m;el.textContent=m;
+  if(btn){const b=document.createElement('button');b.textContent=btn;b.addEventListener('click',()=>act[fn]());el.append(b)}
+}
+
+/* ---------- other screens ---------- */
+function show(v){
+  view=v;for(const i of ['title','shop','play','review','end'])$(i).hidden=i!==v;
+  $('paused').hidden=true;scrollTo(0,0);
+  if(v==='title')drawTitle();if(v==='shop')drawShop();if(v==='review')drawReview();if(v==='end')drawEnd();
+  if(v==='play'){glowEl?.classList.remove('glow');glowEl=null;note='';draw()}
+}
+let sure=false;
+function drawTitle(){const d=readSave();sure=false;$('cont').hidden=!d;$('new').textContent='New game';$('new').className='big'+(d?' alt':'');
+  if(d)$('cont').textContent='Continue day '+d.S.day}
+const goalText=()=>`Goal by day ${CONFIG.days}: ${CONFIG.goalStars.toFixed(1)} stars and ${money(CONFIG.goalCash)}`;
+function drawShop(){
+  $('shopH').textContent='Day '+S.day+': morning shop';
+  $('shopP').textContent=`Expect about ${plural(crowd(),'customer')}, one burger each. `+(hasFries()?'Over half add fries. ':'No fries until tomorrow. ')+'Roughly half want each topping.';
+  $('shopG').innerHTML=`<span class="stars" style="color:#8f1710">★</span> ${rep1().toFixed(1)} reputation<br>${goalText()}`;
+  const ks=Object.keys(CONFIG.cost);
+  $('shelf').innerHTML=ks.map(k=>`<div class="item">${ICON[k]()}<div><h3>${NAMES[k]} ${money(CONFIG.cost[k]).replace(/\.(\d)$/,'.$10')}</h3><small>${CONFIG.fresh.includes(k)?'Fresh: leftovers binned tonight':'Keeps. '+S.stock[k]+' in stock'}</small></div>${k==='potato'&&!hasFries()?`<p style="grid-column:1/-1;line-height:44px">For fries, from day ${CONFIG.friesFrom}</p></div>`:`<div class="step"><button id="less-${k}" data-k="${k}" data-n="-1" aria-label="One fewer ${k}">−</button><output id="n-${k}"></output><button id="more-${k}" data-k="${k}" data-n="1" aria-label="One more ${k}">+</button><button class="five" id="five-${k}" data-k="${k}" data-n="5" aria-label="Five more ${k}">+5</button></div></div>`}`).join('');
+  bill();
+}
+function bill(){
+  const c=cartCost(),left=r2(S.cash-c);
+  for(const k in CONFIG.cost){const o=$('n-'+k);if(!o)continue;o.textContent=S.cart[k]||0;$('less-'+k).disabled=!S.cart[k];$('more-'+k).disabled=left<CONFIG.cost[k];$('five-'+k).disabled=left<CONFIG.cost[k]*5}
+  const ok=['bun','patty'].every(k=>S.stock[k]+(S.cart[k]||0)>0);
+  $('open').disabled=!ok;
+  $('bill').innerHTML=`Spending <b>${money(c)}</b>, leaves <b>${money(left)}</b><br>${ok?'Rent tonight is '+money(CONFIG.rent):'Buy at least one bun and one patty to open'}`;
+}
+$('shelf').addEventListener('click',e=>{const b=e.target.closest('button');if(!b||b.disabled)return;const k=b.dataset.k;S.cart[k]=Math.max(0,(S.cart[k]||0)+ +b.dataset.n);if(cartCost()>S.cash)S.cart[k]-=+b.dataset.n;sfx.tick();bill()});
+function drawReview(){
+  const L=S.log,rs=S.reviews.slice(L.from),net=r2(L.rev+L.tips-L.bought-CONFIG.rent),r=rep1();
+  $('revH').textContent='Day '+S.day+': closing time';
+  const d=rep()-L.rep;$('revRep').innerHTML=`<span class="stars" style="color:#8f1710">★</span> Reputation ${r.toFixed(1)}${Math.abs(d)>=.05?(d>0?', up from ':', down from ')+(Math.floor(L.rep*10+1e-6)/10).toFixed(1):''}`;
+  const row=(a,b,c='')=>`<div class="${c}"><span>${a}</span><span>${b}</span></div>`;
+  $('rcpt').innerHTML=row('Food sales',money(L.rev))+row('Tips',money(L.tips))+row('Ingredients bought',money(-L.bought))+row('Rent',money(-CONFIG.rent))+row(net<0?'Loss':'Profit',money(net),'sum')+row('Cash in the till',money(S.cash))+row('Food wasted (already paid for)',money(L.waste),'note');
+  const n={};for(const x of rs)if(x.issue)n[x.issue]=(n[x.issue]||0)+1;
+  const top=Object.keys(n).sort((a,b)=>n[b]-n[a])[0];
+  $('tip').innerHTML=top?`<h3>Top complaint: ${TIPS[top][0].toLowerCase()} (${n[top]} of ${rs.length})</h3><p>${TIPS[top][1]}</p>`:'<h3>No complaints today</h3><p>Keep doing exactly this. Tomorrow will be busier.</p>';
+  $('revs').innerHTML=rs.map(reviewCard).join('');
+  $('revG').textContent=goalText();
+  $('next').textContent=broke()||S.day>=CONFIG.days?'See how it ended':'Start day '+(S.day+1);
+}
+const reviewCard=x=>`<div class="rev">${person(x.look,x.stars>3?0:x.stars>2?1:2)}<div>${starRow(x.stars)}<p>${x.text}</p></div></div>`;
+function drawEnd(){
+  const r=rep1(),a=rep()>=CONFIG.goalStars,b=S.cash>=CONFIG.goalCash;
+  $('endH').textContent=S.win?'Best burgers in town!':S.lost?'The diner has closed':a||b?'So close!':'The week is over';
+  $('endP').textContent=S.win?'You hit both goals. The line is already forming for next week.':S.lost?S.lost+' Buy only what you expect to sell, and keep a little cash back.':
+    !a&&!b?`You missed both goals: ${CONFIG.goalStars.toFixed(1)} stars and ${money(CONFIG.goalCash)}.`:!a?`You made the money, but missed the ${CONFIG.goalStars.toFixed(1)}-star goal.`:`Customers love you, but you missed the ${money(CONFIG.goalCash)} goal by ${money(r2(CONFIG.goalCash-S.cash))}.`;
+  $('endF').innerHTML=`<div><b>${money(S.cash)}</b>Final cash</div><div><b>${r.toFixed(1)}</b>Star reputation</div><div><b>${S.served}</b>Customers served</div>`;
+  const best=[...S.reviews].sort((x,y)=>y.stars-x.stars||!!x.issue-!!y.issue)[0];
+  $('endB').innerHTML=best?'<h2 style="font-size:22px;margin-bottom:8px">Your best review</h2>'+reviewCard(best):'';
+  $('again').hidden=!!S.win;$('again').textContent='Retry day '+start.day;$('fresh').className='big'+(S.win?'':' alt');
+}
+
+/* ---------- sound ---------- */
+let AC=null,humG=null;
+function audio(){
+  if(AC||muted)return;try{AC=new (window.AudioContext||window.webkitAudioContext)();
+    const b=AC.createBuffer(1,AC.sampleRate*2,AC.sampleRate),d=b.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=(Math.random()*2-1)*(Math.random()<.02?1:.35);
+    const n=AC.createBufferSource(),f=AC.createBiquadFilter();n.buffer=b;n.loop=true;f.type='highpass';f.frequency.value=3200;humG=AC.createGain();humG.gain.value=0;n.connect(f);f.connect(humG);humG.connect(AC.destination);n.start()}catch{AC=null}
+}
+function hum(v){if(humG&&AC)humG.gain.setTargetAtTime(muted?0:v,AC.currentTime,.08)}
+function tone(f,d=.1,w=0,type='triangle',v=.13,to=0){if(!AC||muted||AC.state!=='running')return;const o=AC.createOscillator(),g=AC.createGain(),t=AC.currentTime+w;o.type=type;o.frequency.setValueAtTime(f,t);if(to)o.frequency.exponentialRampToValueAtTime(to,t+d);g.gain.setValueAtTime(v,t);g.gain.exponentialRampToValueAtTime(.001,t+d);o.connect(g);g.connect(AC.destination);o.start(t);o.stop(t+d)}
+const sfx={tick:()=>tone(520,.06),drop:()=>tone(200,.12,0,'triangle',.18,110),flip:()=>tone(300,.14,0,'triangle',.14,640),pop:()=>tone(420,.1,0,'sine',.18,860),ding:()=>tone(1180,.22,0,'sine',.09),warn:()=>{tone(330,.09,0,'square',.05);tone(330,.09,.13,'square',.05)},bell:()=>{tone(880,.2,0,'sine',.08);tone(1108,.25,.09,'sine',.08)},coin:()=>{tone(988,.08,0,'square',.05);tone(1319,.25,.08,'square',.05)},bad:()=>tone(170,.16,0,'square',.05,110),sad:()=>{tone(392,.16);tone(294,.3,.15)},win:()=>[523,659,784,1047].forEach((f,i)=>tone(f,.25,i*.13))};
+function drawMute(){$('mute').setAttribute('aria-label',muted?'Turn sound on':'Turn sound off');$('mute').innerHTML=`<svg width="26" height="26" viewBox="0 0 24 24" fill="currentColor" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 9h4l5-4v14l-5-4H4z" stroke-linejoin="round"/>${muted?'<path d="M17 9l5 6M22 9l-5 6"/>':'<path d="M17 9q2 3 0 6M20 6q4 6 0 12" fill="none"/>'}</svg>`}
+addEventListener('click',()=>{audio();if(AC?.state==='suspended')AC.resume()},true);
+
+/* ---------- controls and loop ---------- */
+function pause(on){if(!S||S.phase!=='open'||view!=='play')return;paused=on;$('paused').hidden=!on;if(on){hum(0);$('resume').focus()}}
+$('new').addEventListener('click',()=>{if(readSave()&&!sure){sure=true;$('new').textContent='Erase save and start?';return}newGame()});
+$('cont').addEventListener('click',()=>{const d=readSave();if(!d)return drawTitle();({S,start}=d);show(S.phase==='review'?'review':'shop')});
+$('open').addEventListener('click',openDay);
+$('next').addEventListener('click',nextDay);
+$('again').addEventListener('click',()=>{S=clone(start);morning()});
+$('fresh').addEventListener('click',newGame);
+$('pause').addEventListener('click',()=>pause(true));$('resume').addEventListener('click',()=>pause(false));
+$('quit').addEventListener('click',()=>{S=null;paused=false;show('title')});
+$('mute').addEventListener('click',()=>{muted=!muted;store.set('burger-rush-muted',muted?'1':'');if(muted)hum(0);else audio();drawMute()});
+addEventListener('keydown',e=>{if((e.key==='p'||e.key==='P'||e.key==='Escape')&&!e.repeat)pause(!paused)});
+document.addEventListener('visibilitychange',()=>{if(document.hidden)pause(true)});
+let last=0;
+function frame(now){
+  const dt=Math.min(.1,(now-last)/1000);last=now;
+  if(live()&&!game.manual){step(dt);if(live()){draw();hum(Math.min(.05,.018*(S.grill.filter(Boolean).length+S.fry.filter(Boolean).length)))}}
+  requestAnimationFrame(frame);
+}
+/* small handle for playtesting from the console */
+const game=window.burgerRush={CONFIG,act,step,draw,judge,newGame,openDay,nextDay,rep,crowd,canMake,manual:false,get S(){return S},set S(v){S=v}};
+function boot(d){
+  muted=store.get('burger-rush-muted')==='1';drawMute();
+  if(d&&d.S&&d.start){S=d.S;start=d.start;show(S.phase==='open'?'play':S.phase);if(S.phase==='open')pause(true)}else show('title');
+  requestAnimationFrame(t=>{last=t;frame(t)});
+}
+const hot=window.claude?.hot;
+hot?.snapshot?.(()=>S?{S,start}:{});
+hot?.ready?hot.ready(boot):boot(hot?.data??{});
+}
+</script>
+</body>
+</html>
