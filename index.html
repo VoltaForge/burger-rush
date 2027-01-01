@@ -3,13 +3,13 @@
 <head>
 <meta charset="utf-8">
 <title>Burger Rush</title>
-<meta name="claude:search" content="Burger Rush is a restaurant time-management game. The player shops for ingredients, grills patties, builds burgers and serves customers over 7 in-game days, and customers leave star reviews based on speed, accuracy and food quality. Bright cartoon diner in yellow and ketchup red. Similar to cooking and diner dash style games.">
+<meta name="claude:search" content="Burger Rush is a restaurant time-management game. The player shops for ingredients, grills patties, builds burgers and serves customers over 7 in-game days, and customers leave star reviews based on speed, accuracy and food quality. Bright cartoon diner in yellow and ketchup red. Playable in English or Chinese (中文). Similar to cooking and diner dash style games.">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <style>
 :root{color-scheme:light;--sun:#ffc72e;--red:#d92b21;--deep:#8f1710;--ink:#3a1410;--paper:#fffdf6;--mint:#bfe8dd;--good:#1f8a3b;--steel:#cfd6d8}
 *{box-sizing:border-box;min-width:0}
 html,body{height:100%}
-body{margin:0;background:var(--sun);color:var(--ink);font:600 16px/1.4 ui-rounded,"SF Pro Rounded","Arial Rounded MT Bold",Nunito,"Trebuchet MS",sans-serif;overflow-x:hidden;-webkit-user-select:none;user-select:none}
+body{margin:0;background:var(--sun);color:var(--ink);font:600 16px/1.4 ui-rounded,"SF Pro Rounded","Arial Rounded MT Bold",Nunito,"Trebuchet MS","PingFang SC","Hiragino Sans GB","Microsoft YaHei","Noto Sans SC","Noto Sans CJK SC",sans-serif;overflow-x:hidden;-webkit-user-select:none;user-select:none}
 button{font:inherit;color:inherit;border:0;background:none;padding:0;cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-color:transparent}
 button:focus-visible{outline:4px solid #1457d9;outline-offset:2px}
 button:disabled{cursor:default}
@@ -29,6 +29,8 @@ h1,h2,h3,p{margin:0}
 #title h1{font-size:clamp(46px,9vw,104px);line-height:.92;color:var(--red);text-shadow:0 4px 0 #fff,0 9px 0 var(--deep);margin-bottom:22px}
 #title p{max-width:32ch;font-size:17px;margin-bottom:20px}
 #title .btns{display:flex;flex-wrap:wrap;gap:14px}
+#title{position:relative}#title h1{word-break:keep-all}
+#langs{position:absolute;z-index:2;top:44px;right:max(16px,3vw);display:flex;gap:4px;padding:4px;border-radius:16px;background:var(--deep)}#langs button{min-height:44px;padding:0 18px;border-radius:12px;color:#fff}#langs button[aria-pressed=true]{background:var(--paper);color:var(--ink)}
 #hero svg{width:100%;max-height:72vh;overflow:visible}
 
 /* play */
@@ -70,7 +72,7 @@ h1,h2,h3,p{margin:0}
 .slot .ring{position:absolute;width:min(92cqw,92cqh);aspect-ratio:1;border-radius:50%;background:conic-gradient(var(--c) calc(var(--p)*1turn),#0008 0);-webkit-mask:radial-gradient(closest-side,transparent 80%,#000 81%);mask:radial-gradient(closest-side,transparent 80%,#000 81%)}
 .slot .food{width:min(64cqw,64cqh);aspect-ratio:1;display:grid;place-items:center}
 .slot .food svg{width:100%;height:100%}
-.slot .tag{position:absolute;bottom:3px;font-size:13px;line-height:1;background:#000b;padding:4px 8px;border-radius:9px}
+.slot .tag{white-space:nowrap;position:absolute;bottom:3px;font-size:13px;line-height:1;background:#000b;padding:4px 8px;border-radius:9px}
 .slot.done .tag{background:var(--good)}
 .slot.burn .tag{background:#b3140b}
 .slot.burn .food{animation:shake .25s linear infinite}
@@ -163,7 +165,7 @@ h1,h2,h3,p{margin:0}
  .counter{height:14px}
  #kitchen{padding-block:5px 7px}#stations{height:clamp(150px,47vh,220px)}
  .bin{font-size:13px}
- #title h1{font-size:clamp(40px,9vw,72px);margin-bottom:16px}#title p{margin-bottom:12px}
+ #title h1{font-size:clamp(40px,9vw,72px);margin-bottom:16px}#title p{margin-bottom:12px}#langs{top:28px}
  .page h1{font-size:28px}
 }
 @media(prefers-reduced-motion:reduce){*{animation-duration:.01ms!important;animation-iteration-count:1!important}}
@@ -173,10 +175,11 @@ h1,h2,h3,p{margin:0}
 
 <section id="title" class="view" style="min-height:100%">
   <div class="awning"></div>
+  <div id="langs" role="group" aria-label="Language / 语言"><button id="lang-en" data-l="en" lang="en">English</button><button id="lang-zh" data-l="zh" lang="zh-CN">中文</button></div>
   <main>
     <div>
-      <h1>Burger Rush</h1>
-      <p>Your diner, seven days. Shop in the morning, cook to order, and earn the reviews you deserve.</p>
+      <h1 data-t="title">Burger Rush</h1>
+      <p data-t="tag">Your diner, seven days. Shop in the morning, cook to order, and earn the reviews you deserve.</p>
       <div class="btns"><button class="big" id="cont" hidden></button><button class="big" id="new">New game</button></div>
     </div>
     <div id="hero"></div>
@@ -189,12 +192,12 @@ h1,h2,h3,p{margin:0}
     <div class="top"><div><h1 id="shopH"></h1><p id="shopP"></p></div><p class="goal" id="shopG"></p></div>
     <div id="shelf"></div>
   </main>
-  <div class="foot"><div><p id="bill"></p><button class="big alt" id="open">Open up</button></div></div>
+  <div class="foot"><div><p id="bill"></p><button class="big alt" id="open" data-t="open">Open up</button></div></div>
 </section>
 
 <section id="play" hidden>
   <div class="hud">
-    <span>Day <b id="hDay"></b></span><span><span class="lng">Closes in </span><b id="hTime"></b></span><span id="line" hidden></span><span class="sp"></span>
+    <b id="hDay"></b><span><span class="lng" data-t="closesIn">Closes in </span><b id="hTime"></b></span><span id="line" hidden></span><span class="sp"></span>
     <span><b id="hCash"></b></span><span><span class="stars">★</span> <b id="hRep"></b></span>
     <button class="ico" id="mute"></button>
     <button class="ico" id="pause" aria-label="Pause"><svg width="24" height="24" fill="currentColor"><rect x="5" y="4" width="5" height="16" rx="1.5"/><rect x="14" y="4" width="5" height="16" rx="1.5"/></svg></button>
@@ -214,7 +217,7 @@ h1,h2,h3,p{margin:0}
       <div class="st" id="grill"></div><div class="st" id="fryer"></div><div class="st" id="bins"></div><div class="st" id="trays"></div>
     </div>
   </div>
-  <div class="over" id="paused" hidden><div><h2>Paused</h2><p>The grill is on hold and nobody is getting impatient.</p><div class="btns"><button class="big" id="resume">Resume</button><button class="big alt" id="quit">Quit to title</button></div><p style="font-size:14px;margin-top:14px">Quitting restarts this day from the morning.</p></div></div>
+  <div class="over" id="paused" hidden><div><h2 data-t="pausedH">Paused</h2><p data-t="pausedP">The grill is on hold and nobody is getting impatient.</p><div class="btns"><button class="big" id="resume" data-t="resume">Resume</button><button class="big alt" id="quit" data-t="quit">Quit to title</button></div><p data-t="quitP" style="font-size:14px;margin-top:14px">Quitting restarts this day from the morning.</p></div></div>
 </section>
 
 <section id="review" class="page" hidden>
@@ -229,7 +232,7 @@ h1,h2,h3,p{margin:0}
 <section id="end" class="page" hidden>
   <div class="awning"></div>
   <main><h1 id="endH"></h1><p id="endP" style="font-size:18px;margin-top:8px;max-width:60ch"></p><div class="fig" id="endF"></div><div id="endB"></div>
-  <div style="display:flex;flex-wrap:wrap;gap:14px;margin-top:18px"><button class="big" id="again"></button><button class="big alt" id="fresh">New game</button></div></main>
+  <div style="display:flex;flex-wrap:wrap;gap:14px;margin-top:18px"><button class="big" id="again"></button><button class="big alt" id="fresh" data-t="newG">New game</button></div></main>
 </section>
 
 <script>
@@ -252,14 +255,13 @@ const CONFIG={
   speedScale:150,                            // full speed marks with 2/3 of patience left
   startRep:3,repWindow:20,reactSeconds:1.8,slots:4,grill:4,fryer:2,trays:3
 };
-const NAMES={bun:'Bun',patty:'Patty',cheese:'Cheese',lettuce:'Lettuce',tomato:'Tomato',potato:'Potato'};
 const TOPS=['cheese','lettuce','tomato'];
 const $=i=>document.getElementById(i),rnd=n=>Math.floor(Math.random()*n),pick=a=>a[rnd(a.length)];
 const clamp=(v,a,b)=>Math.max(a,Math.min(b,v)),money=n=>(n<0?'−$':'$')+Math.abs(n).toFixed(2).replace(/\.00$/,''),r2=n=>Math.round(n*100)/100;
 const plural=(n,w)=>n+' '+w+(n===1?'':'s');
 
-/* ---------- review wording ---------- */
-const SAY={
+const FACE={1:'😡',2:'😞',3:'😐',4:'🙂',5:'😍'};
+const SAY_EN={
   good:{
     speed:['Food was in my hands before I found my wallet.','Seriously quick service.','Hardly any wait at all.','Ordered, blinked, served. Impressive.','Perfect stop for a short lunch break.'],
     accuracy:['Exactly what I asked for, down to the last topping.','They got my order spot on.','No mix-ups. They actually listened.','My burger came just the way I ordered it.','Every topping right. That is rarer than you think.'],
@@ -275,15 +277,105 @@ const SAY={
     soldout:['They ran out of food before my turn.','Sold out! I left hungry.','How does a burger place run out of burgers?','They closed early with me still in line.','Nothing left to eat. Disappointing.']},
   but:{speed:' It took a while, though.',raw:' The {i} a little underdone, though.',burnt:' The {i} a bit overdone, though.',missing:' They forgot the {i}, though.',extra:' I did not order {i}, though.'}
 };
-const QUICK={speed:'That was quick!',accuracy:'Just as I ordered!',quality:'So tasty!',plain:'Thanks!',bspeed:'Finally…',raw:"It's raw!",burnt:"It's burnt!",missing:'Where is my {i}?',extra:'I said no {i}!',left:"I'm leaving!"};
-const FACE={1:'😡',2:'😞',3:'😐',4:'🙂',5:'😍'};
-const TIPS={
-  speed:['Slow service','Put patties on the grill before the next customer orders, and use all three trays at once.'],
-  raw:['Undercooked food','Wait for the ring to turn green before you flip, and again before you lift.'],
-  burnt:['Burnt food','Only cook as much as you can watch. Lift food while the ring is still green.'],
-  missing:['Missing items','Compare the tray with the order bubble before you serve, and stock every topping.'],
-  extra:['Unwanted extras','Tap an ingredient again to take it off the tray before you serve.'],
-  soldout:['Running out of food','Buy at least one bun and one patty per expected customer, plus a few spare.']};
+const QUICK_EN={speed:'That was quick!',accuracy:'Just as I ordered!',quality:'So tasty!',plain:'Thanks!',bspeed:'Finally…',raw:"It's raw!",burnt:"It's burnt!",missing:'Where is my {i}?',extra:'I said no {i}!',left:"I'm leaving!"};
+/* ---------- languages: all player-facing text lives here ---------- */
+const NAMES_EN={bun:'Bun',patty:'Patty',cheese:'Cheese',lettuce:'Lettuce',tomato:'Tomato',potato:'Potato'},NAMES_ZH={bun:'面包',patty:'肉饼',cheese:'芝士',lettuce:'生菜',tomato:'番茄',potato:'土豆',fries:'薯条'};
+const TEXT={
+en:{html:'en',title:'Burger Rush',tag:'Your diner, seven days. Shop in the morning, cook to order, and earn the reviews you deserve.',
+  newG:'New game',cont:d=>'Continue day '+d,erase:'Erase save and start?',open:'Open up',day:d=>'Day '+d,closesIn:'Closes in ',closed:'Closed',
+  pausedH:'Paused',pausedP:'The grill is on hold and nobody is getting impatient.',resume:'Resume',quit:'Quit to title',quitP:'Quitting restarts this day from the morning.',
+  pause:'Pause',soundOn:'Turn sound on',soundOff:'Turn sound off',inLine:n=>`+${n} in line`,
+  name:NAMES_EN,item:(k,i)=>k==='raw'||k==='burnt'?(i==='fries'?'fries were':'patty was'):i,
+  stars:n=>n+' of 5 stars',hero:'A tall burger with cheese, tomato and lettuce beside a box of fries',
+  goal:(r,c)=>`Goal by day ${CONFIG.days}: ${r} stars and ${c}`,
+  shopH:d=>`Day ${d}: morning shop`,shopP:(n,f)=>`Expect about ${plural(n,'customer')}, one burger each. ${f?'Over half add fries.':'No fries until tomorrow.'} Roughly half want each topping.`,
+  repNow:r=>r+' reputation',fresh:'Fresh: leftovers binned tonight',keeps:n=>`Keeps. ${n} in stock`,friesDay:d=>`For fries, from day ${d}`,
+  less:k=>'One fewer '+k,more:k=>'One more '+k,five:k=>'Five more '+k,
+  spend:(a,b)=>`Spending ${a}, leaves ${b}`,rentT:c=>'Rent tonight is '+c,needBoth:'Buy at least one bun and one patty to open',
+  revH:d=>`Day ${d}: closing time`,repIs:r=>'Reputation '+r,up:r=>', up from '+r,down:r=>', down from '+r,
+  sales:'Food sales',tips:'Tips',bought:'Ingredients bought',rent:'Rent',loss:'Loss',profit:'Profit',till:'Cash in the till',wasted:'Food wasted (already paid for)',
+  topC:(c,n,m)=>`Top complaint: ${c} (${n} of ${m})`,noneH:'No complaints today',noneP:'Keep doing exactly this.',
+  next:d=>'Start day '+d,seeEnd:'See how it ended',
+  winH:'Best burgers in town!',lostH:'The diner has closed',closeH:'So close!',overH:'The week is over',
+  winP:'You hit both goals. The line is already forming for next week.',noRent:'You could not cover the rent.',noFood:'You cannot afford the ingredients for a single burger.',lostP:' Buy only what you expect to sell, and keep a little cash back.',
+  missBoth:(r,c)=>`You missed both goals: ${r} stars and ${c}.`,missStar:r=>`You made the money, but missed the ${r}-star goal.`,missCash:(c,d)=>`Customers love you, but you missed the ${c} goal by ${d}.`,
+  fCash:'Final cash',fRep:'Star reputation',fServed:'Customers served',best:'Your best review',retry:d=>'Retry day '+d,
+  cooking:'Cooking',flip:'Flip',lift:'Lift',burning:'Burning!',bin:'Bin it',
+  addPatty:n=>`Add patty<br>${n} left`,noPatty:'No patties',addFries:n=>`Add fries<br>${n} left`,noPotato:'No potatoes',friesStart:d=>'Fries start day '+d,
+  grillN:i=>`Grill slot ${i}, empty. Add patty`,fryN:i=>`Fryer basket ${i}, empty`,binN:(k,n)=>`${k}, ${n} left`,trayN:i=>'Tray '+i,tossN:i=>'Throw away tray '+i,
+  here:'Building here',use:'Tap to use',serveN:(i,o)=>`Serve customer ${i}: ${o}`,order:(t,f)=>'Burger with '+(t.join(', ').toLowerCase()||'no toppings')+(f?', and fries':''),
+  out:{bun:'You are out of buns.',patty:'You are out of patties.',cheese:'You are out of cheese.',lettuce:'You are out of lettuce.',tomato:'You are out of tomatoes.',potato:'You are out of potatoes.'},
+  charP:'Burnt to charcoal. Into the bin it goes.',charF:'Those fries are charcoal. Into the bin.',hasP:'That tray already has a patty. Pick another tray first.',hasF:'That tray already has fries. Pick another tray first.',
+  needT:'The selected tray needs a bun and a cooked patty.',first:'First burger served! More customers are on the way.',
+  tComes:'Here comes your first customer.',tSel:'Select the tray with the patty.',tChar:'That one is charcoal. Tap it to bin it and start again.',tLift:'Ring is green: tap to lift the patty onto your tray.',tFlip:'Ring is green: tap to flip the patty.',tStart:'Tap a grill slot to start a patty.',tBun:'While it cooks, tap the bun to start the burger.',
+  tAdd:k=>`The order bubble shows ${k}. Add it.`,tOff:k=>`This order has no ${k}. Tap it again to take it off.`,tWait:'Wait for the ring to turn green.',tServe:'The tray matches the order. Tap the customer to serve it.',
+  skip:'Skip tutorial',sold:'Sold out: you cannot make another burger.',early:'Close early',
+  tipsFor:{
+    speed:['slow service','Put patties on the grill before the next customer orders, and use all three trays at once.'],
+    raw:['undercooked food','Wait for the ring to turn green before you flip, and again before you lift.'],
+    burnt:['burnt food','Only cook as much as you can watch. Lift food while the ring is still green.'],
+    missing:['missing items','Compare the tray with the order bubble before you serve, and stock every topping.'],
+    extra:['unwanted extras','Tap an ingredient again to take it off the tray before you serve.'],
+    soldout:['running out of food','Buy at least one bun and one patty per expected customer, plus a few spare.']},
+  quick:QUICK_EN,say:SAY_EN},
+zh:{html:'zh-CN',title:'汉堡\u200b大作战',tag:'一家小店，七天时间。早上采购，按单现做，用实力赢得好评。',
+  newG:'新游戏',cont:d=>`继续第 ${d} 天`,erase:'清除存档并重新开始？',open:'开门营业',day:d=>`第 ${d} 天`,closesIn:'距打烊 ',closed:'已打烊',
+  pausedH:'已暂停',pausedP:'烤架停火，顾客也不会着急。',resume:'继续',quit:'返回标题',quitP:'退出后，将从今天早上重新开始。',
+  pause:'暂停',soundOn:'打开声音',soundOff:'关闭声音',inLine:n=>`排队 +${n}`,
+  name:NAMES_ZH,item:(k,i)=>NAMES_ZH[i],
+  stars:n=>`${n} 星（满分 5 星）`,hero:'夹着芝士、番茄和生菜的大汉堡，旁边是一盒薯条',
+  goal:(r,c)=>`第 ${CONFIG.days} 天目标：${r} 星，${c}`,
+  shopH:d=>`第 ${d} 天：早市采购`,shopP:(n,f)=>`预计约 ${n} 位顾客，每人一个汉堡。${f?'一半以上会加薯条。':'薯条明天开始供应。'}每种配料大约一半的人会要。`,
+  repNow:r=>`口碑 ${r}`,fresh:'生鲜：当晚剩余会扔掉',keeps:n=>`可存放，库存 ${n}`,friesDay:d=>`做薯条用，第 ${d} 天起`,
+  less:k=>'减少一份'+k,more:k=>'增加一份'+k,five:k=>'增加五份'+k,
+  spend:(a,b)=>`花费 ${a}，剩余 ${b}`,rentT:c=>`今晚房租 ${c}`,needBoth:'至少买一个面包和一块肉饼才能开门',
+  revH:d=>`第 ${d} 天：打烊结算`,repIs:r=>'口碑 '+r,up:r=>`，高于之前的 ${r}`,down:r=>`，低于之前的 ${r}`,
+  sales:'餐品收入',tips:'小费',bought:'食材采购',rent:'房租',loss:'亏损',profit:'利润',till:'现有资金',wasted:'浪费的食材（已付款）',
+  topC:(c,n,m)=>`最多的抱怨：${c}（${n}/${m} 人）`,noneH:'今天没有抱怨',noneP:'继续保持！',
+  next:d=>`开始第 ${d} 天`,seeEnd:'查看结局',
+  winH:'全城最棒的汉堡！',lostH:'小店关门了',closeH:'就差一点！',overH:'这一周结束了',
+  winP:'两个目标都达成了，下周的顾客已经开始排队。',noRent:'你付不起房租了。',noFood:'你的钱连做一个汉堡的食材都买不起了。',lostP:'按预计销量采购，并留一点现金备用。',
+  missBoth:(r,c)=>`两个目标都没有达成：${r} 星和 ${c}。`,missStar:r=>`钱赚够了，但没有达到 ${r} 星的目标。`,missCash:(c,d)=>`顾客很喜欢你，但离 ${c} 的目标还差 ${d}。`,
+  fCash:'最终资金',fRep:'口碑星级',fServed:'服务顾客数',best:'最佳评价',retry:d=>`重玩第 ${d} 天`,
+  cooking:'烹饪中',flip:'翻面',lift:'出锅',burning:'要糊了！',bin:'扔掉',
+  addPatty:n=>`放肉饼<br>剩 ${n}`,noPatty:'没有肉饼',addFries:n=>`炸薯条<br>剩 ${n}`,noPotato:'没有土豆',friesStart:d=>`薯条第 ${d} 天开始`,
+  grillN:i=>`烤架 ${i} 号位，空。放肉饼`,fryN:i=>`炸篮 ${i}，空`,binN:(k,n)=>`${k}，剩 ${n}`,trayN:i=>`餐盘 ${i}`,tossN:i=>`倒掉餐盘 ${i}`,
+  here:'正在制作',use:'点击使用',serveN:(i,o)=>`给 ${i} 号顾客上餐：${o}`,order:(t,f)=>'汉堡，'+(t.length?'加'+t.join('、'):'不加配料')+(f?'，配薯条':''),
+  out:{bun:'面包用完了。',patty:'肉饼用完了。',cheese:'芝士用完了。',lettuce:'生菜用完了。',tomato:'番茄用完了。',potato:'土豆用完了。'},
+  charP:'烤成炭了，只能扔掉。',charF:'薯条炸成炭了，只能扔掉。',hasP:'这个餐盘已经有肉饼了，请先选另一个餐盘。',hasF:'这个餐盘已经有薯条了，请先选另一个餐盘。',
+  needT:'选中的餐盘需要面包和烤好的肉饼。',first:'第一个汉堡上餐成功！更多顾客正在赶来。',
+  tComes:'第一位顾客来了。',tSel:'选择放了肉饼的餐盘。',tChar:'这块烤成炭了，点击扔掉，再重新烤一块。',tLift:'圆环变绿了：点击把肉饼放到餐盘上。',tFlip:'圆环变绿了：点击给肉饼翻面。',tStart:'点击烤架，放上一块肉饼。',tBun:'趁着烤肉饼，先点面包开始做汉堡。',
+  tAdd:k=>`订单里有${k}，把它加上。`,tOff:k=>`订单里没有${k}，再点一次把它拿掉。`,tWait:'等圆环变绿。',tServe:'餐盘和订单一致了，点击顾客上餐。',
+  skip:'跳过教程',sold:'卖光了：做不出新的汉堡了。',early:'提前打烊',
+  tipsFor:{
+    speed:['上餐太慢','在下一位顾客点单之前先烤上肉饼，并同时使用三个餐盘。'],
+    raw:['食物没熟','等圆环变绿再翻面，再次变绿后再出锅。'],
+    burnt:['食物烧焦','只做你看得过来的量，趁圆环还是绿色时出锅。'],
+    missing:['漏了东西','上餐前对照订单检查餐盘，并备齐每种配料。'],
+    extra:['多加了东西','上餐前再点一次配料，就能把它从餐盘上拿掉。'],
+    soldout:['食材不够','按预计顾客数，每人至少备一个面包和一块肉饼，再多备几份。']},
+  quick:{speed:'好快！',accuracy:'正是我点的！',quality:'真好吃！',plain:'谢谢！',bspeed:'总算来了……',raw:'没熟啊！',burnt:'烧焦了！',missing:'我的{i}呢？',extra:'我没要{i}！',left:'不等了！'},
+  say:{good:{
+    speed:['钱包还没掏出来，餐就到手了。','上餐速度真快。','几乎没怎么等。','点完一眨眼就好了，厉害。','午休时间短，来这里正合适。'],
+    accuracy:['和我点的一模一样，配料一个不差。','订单完全正确。','一点没弄错，他们真的有认真听。','汉堡就是我要的样子。','每样配料都对，这可不多见。'],
+    quality:['火候刚刚好，明天还想再来一份。','肉饼多汁，煎得恰到好处。','真好吃，掌勺的人很懂火候。','做得很到位，一点焦边都没有。','热乎、新鲜，火候完美。'],
+    plain:['整体还不错。','挺好的，我会再来。','是家靠谱的汉堡店。','这顿午饭还行。','不错，还有一点进步空间。']},
+  bad:{
+    speed:['等餐等得太久了。','上餐太慢，我差点就走了。','等我吃上，午休都结束了。','等这么久，心情都没了。','等的时间够我把菜单背下来了。'],
+    raw:['{i}没做熟，这可不行。','{i}里面还是生的。','火候不够，{i}没熟。','吃到一半只好停下，{i}没熟。','做得太赶了，{i}半生不熟。'],
+    burnt:['{i}烧焦了。','满嘴焦味，{i}做过头了。','{i}做得太久了。','又干又黑，{i}都焦了。','是不是把我的餐忘了？{i}都糊了。'],
+    missing:['我点了{i}，结果没有。','我的{i}去哪儿了？','他们忘了给{i}。','送来的餐里少了{i}。','明明点了{i}，却没给我。'],
+    extra:['我没点{i}，却给我加了。','多了我没点的{i}。','居然有{i}，可我并不想要。','我的餐里错放了{i}。','请看清订单，我没要{i}。'],
+    left:['等不下去了，饿着肚子走了。','一直没等到餐，我走了。','站了半天也没人给我上餐。','空手而归，实在太慢了。','汉堡还没做好，我的耐心先用完了。'],
+    soldout:['还没轮到我，食材就卖光了。','卖光了！我只能饿着肚子走。','汉堡店怎么会没有汉堡？','我还在排队，他们就提前关门了。','什么吃的都没剩下，真失望。']},
+  but:{speed:'不过等得有点久。',raw:'不过{i}稍微有点生。',burnt:'不过{i}稍微有点过火。',missing:'不过忘了给{i}。',extra:'不过我没点{i}。'}}}
+};
+const savedLang=()=>{try{return localStorage.getItem('burger-rush-lang')}catch{return null}};
+let lang=TEXT[savedLang()]?savedLang():/^zh/i.test(navigator.language||'')?'zh':'en',t=TEXT[lang];
+/* reviews are stored as codes and worded when shown, so they follow the language */
+const fillIn=(s,k,i)=>s.replaceAll('{i}',i?t.item(k,i):'');
+const reviewText=x=>x.say?fillIn(t.say[x.say[0]][x.say[1]][x.say[2]],x.say[1],x.i)+(x.but?fillIn(t.say.but[x.but],x.but,x.i):''):x.text||'';
+const quickText=(q,i)=>fillIn(t.quick[q],q,i);
 
 /* ---------- state (plain JSON, so it can be saved and restored) ---------- */
 let S=null,start=null,view='title',paused=false,muted=false;
@@ -333,22 +425,20 @@ function cookedPatty(p){const a=doneness(p.a,CONFIG.patty),b=doneness(p.b,CONFIG
 function judge(g,tr){
   const o=g.o,missing=[],extra=[];let acc=100;
   for(const k of [...TOPS,'fries']){const want=!!o[k],got=!!tr[k];if(want!==got){acc-=k==='fries'?CONFIG.wrong.fries:CONFIG.wrong.topping;(want?missing:extra).push(k)}}
-  const parts=[{i:'patty was',...tr.patty}];if(o.fries&&tr.fries)parts.push({i:'fries were',...tr.fries});
+  const parts=[{i:'patty',...tr.patty}];if(o.fries&&tr.fries)parts.push({i:'fries',...tr.fries});
   const low=parts.reduce((a,b)=>b.q<a.q?b:a);
   const sc={speed:clamp(g.left/g.max*CONFIG.speedScale,0,100),accuracy:Math.max(0,acc),quality:parts.reduce((a,b)=>a+b.q,0)/parts.length};
   const avg=(sc.speed+sc.accuracy+sc.quality)/3,stars=clamp(Math.round(avg/20),1,5);
   const worst=Object.keys(sc).reduce((a,b)=>sc[b]<sc[a]?b:a);
   const flaw=worst==='speed'?{k:'speed',i:''}:worst==='quality'?{k:low.k,i:low.i}:missing.length?{k:'missing',i:missing.sort((a,b)=>(b==='fries')-(a==='fries'))[0]}:{k:'extra',i:extra[0]};
-  let text,quick,issue=null;
-  const fill=s=>s.replaceAll('{i}',flaw.i);
+  const v=rnd(5);let say,quick,but=null,issue=null;
   if(stars>=4){
     const top=Math.max(...Object.values(sc)),best=top>=85?pick(Object.keys(sc).filter(k=>sc[k]>=top-1)):'plain';
-    text=pick(SAY.good[best]);quick=QUICK[best];
-    if(sc[worst]<=70){text+=fill(SAY.but[flaw.k]);issue=flaw.k}
-  }else{text=fill(pick(SAY.bad[flaw.k]));quick=fill(QUICK[flaw.k==='speed'?'bspeed':flaw.k]);issue=flaw.k}
-  return {stars,text,quick,issue,sc,look:g.look};
+    say=['good',best,v];quick=best;if(sc[worst]<=70)but=issue=flaw.k;
+  }else{say=['bad',flaw.k,v];quick=flaw.k==='speed'?'bspeed':flaw.k;issue=flaw.k}
+  return {stars,say,but,i:flaw.i,quick,issue,sc,look:g.look};
 }
-function pushReview(r){S.reviews.push({stars:r.stars,text:r.text,issue:r.issue,look:r.look})}
+function pushReview(r){S.reviews.push({stars:r.stars,say:r.say,but:r.but||null,i:r.i||'',issue:r.issue,look:r.look})}
 const waste=v=>{S.log.waste=r2(S.log.waste+v)};
 const trayCost=t=>['bun',...TOPS].reduce((a,k)=>a+(t[k]?CONFIG.cost[k]:0),0)+(t.patty?CONFIG.cost.patty:0)+(t.fries?CONFIG.cost.potato:0);
 const trayEmpty=t=>!trayCost(t);
@@ -358,34 +448,34 @@ const canMake=()=>(S.stock.bun>0||S.trays.some(t=>t.bun))&&(S.stock.patty>0||S.g
 const live=()=>S&&S.phase==='open'&&!paused;
 const act={
   grill(i){if(!live())return;const p=S.grill[i],C=CONFIG.patty;
-    if(!p){if(S.stock.patty<1)return say('You are out of patties.');S.stock.patty--;S.grill[i]={a:0,b:0,side:0};return sfx.drop()}
-    const t=p.side?p.b:p.a;
-    if(t>=C.char){S.grill[i]=null;waste(CONFIG.cost.patty);sfx.bad();return say('Burnt to charcoal. Into the bin it goes.')}
-    if(t<1)return;                             // ignore accidental double taps
+    if(!p){if(S.stock.patty<1)return say(t.out.patty);S.stock.patty--;S.grill[i]={a:0,b:0,side:0};return sfx.drop()}
+    const z=p.side?p.b:p.a;
+    if(z>=C.char){S.grill[i]=null;waste(CONFIG.cost.patty);sfx.bad();return say(t.charP)}
+    if(z<1)return;                             // ignore accidental double taps
     if(!p.side){p.side=1;return sfx.flip()}
-    const tr=S.trays[S.sel];if(tr.patty){sfx.bad();return say('That tray already has a patty. Pick another tray first.')}
+    const tr=S.trays[S.sel];if(tr.patty){sfx.bad();return say(t.hasP)}
     tr.patty=cookedPatty(p);S.grill[i]=null;sfx.pop()},
   fry(i){if(!live()||!hasFries())return;const f=S.fry[i],C=CONFIG.fries;
-    if(!f){if(S.stock.potato<1)return say('You are out of potatoes.');S.stock.potato--;S.fry[i]={t:0};return sfx.drop()}
-    if(f.t>=C.char){S.fry[i]=null;waste(CONFIG.cost.potato);sfx.bad();return say('Those fries are charcoal. Into the bin.')}
+    if(!f){if(S.stock.potato<1)return say(t.out.potato);S.stock.potato--;S.fry[i]={t:0};return sfx.drop()}
+    if(f.t>=C.char){S.fry[i]=null;waste(CONFIG.cost.potato);sfx.bad();return say(t.charF)}
     if(f.t<1)return;
-    const tr=S.trays[S.sel];if(tr.fries){sfx.bad();return say('That tray already has fries. Pick another tray first.')}
+    const tr=S.trays[S.sel];if(tr.fries){sfx.bad();return say(t.hasF)}
     tr.fries=doneness(f.t,C);S.fry[i]=null;sfx.pop()},
   add(k){if(!live())return;const tr=S.trays[S.sel];
     if(tr[k]){tr[k]=0;S.stock[k]++;return sfx.tick()}
-    if(S.stock[k]<1){sfx.bad();return say('You are out of '+(k==='bun'?'buns':k==='tomato'?'tomatoes':k)+'.')}
+    if(S.stock[k]<1){sfx.bad();return say(t.out[k])}
     S.stock[k]--;tr[k]=1;sfx.tick()},
   tray(i){if(!live())return;S.sel=i;sfx.tick()},
   toss(i){if(!live())return;waste(trayCost(S.trays[i]));S.trays[i]=newTray();sfx.bad()},
   serve(i){if(!live())return;const g=S.slots[i],tr=S.trays[S.sel];if(!g||g.st!=='wait')return;
-    if(!tr.bun||!tr.patty){sfx.bad();return say('The selected tray needs a bun and a cooked patty.')}
+    if(!tr.bun||!tr.patty){sfx.bad();return say(t.needT)}
     const r=judge(g,tr),pay=CONFIG.price.burger+(g.o.fries&&tr.fries?CONFIG.price.fries:0),tip=CONFIG.tips[r.stars]||0;
     S.cash=r2(S.cash+pay+tip);S.log.rev+=pay;S.log.tips+=tip;S.served++;pushReview(r);
-    Object.assign(g,{st:'done',rt:CONFIG.reactSeconds,stars:r.stars,quick:r.quick,pay:pay+tip,tip});
+    Object.assign(g,{st:'done',rt:CONFIG.reactSeconds,stars:r.stars,quick:r.quick,qi:r.i,pay:pay+tip,tip});
     S.trays[S.sel]=newTray();r.stars>=3?sfx.coin():sfx.sad();
-    if(S.tut){S.tut=false;S.taught=true;say('First burger served! More customers are on the way.')}},
+    if(S.tut){S.tut=false;S.taught=true;say(t.first)}},
   closeEarly(){if(!live()||canMake())return;
-    for(const g of [...S.slots.filter(g=>g&&g.st==='wait'),...S.line])pushReview({stars:1,text:pick(SAY.bad.soldout),issue:'soldout',look:g.look});
+    for(const g of [...S.slots.filter(g=>g&&g.st==='wait'),...S.line])pushReview({stars:1,say:['bad','soldout',rnd(5)],issue:'soldout',look:g.look});
     endDay()},
   skip(){S.tut=false;S.taught=true}
 };
@@ -397,7 +487,7 @@ function step(dt){
   for(const f of S.fry)if(f){const o=f.t;f.t+=dt;if(o<CONFIG.fries.done&&f.t>=CONFIG.fries.done)sfx.ding();if(o<CONFIG.fries.burn&&f.t>=CONFIG.fries.burn)sfx.warn()}
   while(S.arr.length&&S.arr[0]<=S.t){S.arr.shift();S.line.push(makeGuest())}
   S.slots.forEach((g,i)=>{
-    if(g&&g.st==='wait'&&!S.tut){g.left-=dt;if(g.left<=0){g.left=0;Object.assign(g,{st:'done',rt:CONFIG.reactSeconds,stars:1,quick:QUICK.left,pay:0});pushReview({stars:1,text:pick(SAY.bad.left),issue:'speed',look:g.look});sfx.sad()}}
+    if(g&&g.st==='wait'&&!S.tut){g.left-=dt;if(g.left<=0){g.left=0;Object.assign(g,{st:'done',rt:CONFIG.reactSeconds,stars:1,quick:'left',pay:0});pushReview({stars:1,say:['bad','left',rnd(5)],issue:'speed',look:g.look});sfx.sad()}}
     else if(g&&g.st==='done'){g.rt-=dt;if(g.rt<=0)S.slots[i]=null}
     if(!S.slots[i]&&S.line.length){S.slots[i]=S.line.shift();sfx.bell()}
   });
@@ -414,9 +504,9 @@ function endDay(){
   S.phase='review';hum(0);save();show('review');
 }
 function broke(){
-  if(S.cash<0)return 'You could not cover the rent.';
+  if(S.cash<0)return 'noRent';
   const need=['bun','patty'].reduce((a,k)=>a+(S.stock[k]?0:CONFIG.cost[k]),0);
-  return S.cash<need?'You cannot afford the ingredients for a single burger.':'';
+  return S.cash<need?'noFood':'';
 }
 function nextDay(){
   const b=broke();
@@ -467,12 +557,12 @@ function person(l,mood){
   const f=[`<path d="M47 72q13 13 26 0z" fill="#7a1f18"/>`,`<path d="M49 74h22" stroke="#3a1410" stroke-width="3.5" stroke-linecap="round"/>`,`<path d="M48 79q12-11 24 0" stroke="#3a1410" stroke-width="3.5" stroke-linecap="round" fill="none"/><path d="M41 45l12 5M79 45l-12 5" stroke="#3a1410" stroke-width="3.5" stroke-linecap="round"/>`][mood];
   return svg(120,150,`${back}<path d="M12 150Q12 104 46 101h28q34 3 34 49z" fill="${c}"/><path d="M80 102q28 6 28 48H88q4-28-8-48z" fill="#0002"/><path d="M48 84h24v18q-12 12-24 0z" fill="${s}"/><path d="M48 90q12 10 24 0v6q-12 10-24 0z" fill="#0002"/><circle cx="29" cy="58" r="7" fill="${s}"/><circle cx="91" cy="58" r="7" fill="${s}"/><path d="M30 48Q30 20 60 20t30 28v12Q90 92 60 92T30 60z" fill="${s}"/>${front}<circle cx="47" cy="57" r="4" fill="#2b1210"/><circle cx="73" cy="57" r="4" fill="#2b1210"/><circle cx="40" cy="67" r="5" fill="#ff5b4a" opacity=".28"/><circle cx="80" cy="67" r="5" fill="#ff5b4a" opacity=".28"/>${f}${l.g?'<g fill="none" stroke="#2b1210" stroke-width="3"><circle cx="47" cy="57" r="10"/><circle cx="73" cy="57" r="10"/><path d="M57 57h6"/></g>':''}`);
 }
-const starRow=n=>`<span class="stars" role="img" aria-label="${n} of 5 stars">${'★'.repeat(n)}<s>${'★'.repeat(5-n)}</s></span>`;
+const starRow=n=>`<span class="stars" role="img" aria-label="${t.stars(n)}">${'★'.repeat(n)}<s>${'★'.repeat(5-n)}</s></span>`;
 const OKP={q:100,k:'ok'};
 
 $('hero').innerHTML=svg(420,340,`<ellipse cx="215" cy="312" rx="195" ry="22" fill="#d18a00" opacity=".55"/><rect x="22" y="288" width="384" height="22" rx="11" fill="#d92b21"/><rect x="22" y="288" width="384" height="8" rx="4" fill="#ff6a55"/>
 <g transform="translate(20 10) scale(3)">${L.bot(76)+L.patty(64,'#7a3f1d')+L.cheese(60)+L.tomato(52)+L.lettuce(44)+L.top(41)}</g>
-<g transform="translate(300 108) scale(1.85 2)">${fries(OKP).replace(/<\/?svg[^>]*>/g,'')}</g>`,'A tall burger with cheese, tomato and lettuce beside a box of fries');
+<g transform="translate(300 108) scale(1.85 2)">${fries(OKP).replace(/<\/?svg[^>]*>/g,'')}</g>`,t.hero);
 $('panes').innerHTML=[0,1,2].map(i=>{const x=40+i*390;return `<rect x="${x-10}" y="-10" width="360" height="236" rx="16" fill="#fff"/><rect x="${x}" y="0" width="340" height="216" rx="8" fill="#9fdcf2"/><g fill="#c9eef9">${[0,1,2,3,4].map(j=>`<rect x="${x+8+j*66}" y="${[96,60,110,74,100][(j+i*2)%5]}" width="56" height="140"/>`).join('')}</g><path d="M${x} 188q40-34 84-10 40-40 90-8 40-30 80-4 50-24 86 4v46H${x}z" fill="#6cc3a0"/><g fill="#fff"><ellipse cx="${x+90+i*50}" cy="54" rx="40" ry="13"/><ellipse cx="${x+112+i*50}" cy="44" rx="24" ry="14"/></g><path d="M${x+170} 0v216" stroke="#fff" stroke-width="9"/>`}).join('')+'<path d="M0 252h1200v48H0z" fill="#f0a500"/>';
 
 /* ---------- play view: fixed elements, contents redrawn only when they change ---------- */
@@ -483,42 +573,41 @@ for(let i=0;i<CONFIG.grill;i++)gEl.push(mk($('grill'),'slot',()=>act.grill(i)));
 for(let i=0;i<CONFIG.fryer;i++)fEl.push(mk($('fryer'),'slot',()=>act.fry(i)));
 for(const k of ['bun',...TOPS])bEl[k]=mk($('bins'),'bin',()=>act.add(k));
 for(let i=0;i<CONFIG.trays;i++){const w=document.createElement('div');w.className='trayw';$('trays').append(w);tEl.push(mk(w,'tray',()=>act.tray(i)));
-  const x=mk(w,'toss',()=>act.toss(i));x.setAttribute('aria-label','Throw away tray '+(i+1));x.innerHTML='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13M10 11v5M14 11v5"/></svg>';xEl.push(x)}
+  const x=mk(w,'toss',()=>act.toss(i));x.innerHTML='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13M10 11v5M14 11v5"/></svg>';xEl.push(x)}
 const memo=new WeakMap();
-function put(el,key,html,label){if(memo.get(el)===key)return false;memo.set(el,key);el.innerHTML=html();if(label)el.setAttribute('aria-label',label);return true}
+function put(el,key,html,label){key=lang+key;if(memo.get(el)===key)return false;memo.set(el,key);el.innerHTML=html();if(label)el.setAttribute('aria-label',label);return true}
 const cls=(el,c,on)=>{if(el.classList.contains(c)!==!!on)el.classList.toggle(c,!!on)};
 const txt=(el,s)=>{if(el.textContent!==s)el.textContent=s};
 
-function drawCook(el,t,C,food,verb,key){
-  const z=t<C.done?0:t<=C.burn?1:t<C.char?2:3;
-  put(el,key+z+(t<1.5?'a':''),()=>`<span class="ring"></span><span class="food">${food()}</span><span class="tag">${['Cooking',verb,'Burning!','Bin it'][z]}</span>`,['Cooking',verb+' now','Burning, '+verb,'Charcoal, throw away'][z]);
-  const r=el.firstChild;r.style.setProperty('--p',z===0?t/C.done:z===1?1-(t-C.done)/(C.burn-C.done)*.9:1);
+function drawCook(el,s,C,food,verb,key){
+  const z=s<C.done?0:s<=C.burn?1:s<C.char?2:3;
+  put(el,key+z+(s<1.5?'a':''),()=>`<span class="ring"></span><span class="food">${food()}</span><span class="tag">${[t.cooking,verb,t.burning,t.bin][z]}</span>`,[t.cooking,verb,t.burning+' '+verb,t.bin][z]);
+  const r=el.firstChild;r.style.setProperty('--p',z===0?s/C.done:z===1?1-(s-C.done)/(C.burn-C.done)*.9:1);
   r.style.setProperty('--c',['#ffc72e','#3ddc62','#ff3b2b','#ff3b2b'][z]);
   cls(el,'done',z===1);cls(el,'burn',z>1);
 }
-const orderText=o=>'Burger with '+(TOPS.filter(k=>o[k]).join(', ')||'no toppings')+(o.fries?', and fries':'');
 function draw(){
   if(!S||S.phase!=='open')return;
-  txt($('hDay'),String(S.day));const left=Math.max(0,Math.ceil(CONFIG.daySeconds-S.t));
-  txt($('hTime'),left?Math.floor(left/60)+':'+String(left%60).padStart(2,'0'):'Closed');
+  txt($('hDay'),t.day(S.day));const left=Math.max(0,Math.ceil(CONFIG.daySeconds-S.t));
+  txt($('hTime'),left?Math.floor(left/60)+':'+String(left%60).padStart(2,'0'):t.closed);
   txt($('hCash'),money(S.cash));txt($('hRep'),rep1().toFixed(1));
   cEl.forEach((el,i)=>{const g=S.slots[i];
     if(!g){if(memo.get(el)!=='-'){memo.set(el,'-');el.innerHTML='';el.disabled=true;el.className='guest';el.removeAttribute('aria-label')}return}
     const f=g.left/g.max,mood=g.st==='done'?(g.stars>3?0:g.stars>2?1:2):f>.5?0:f>.25?1:2;
-    if(put(el,g.id+g.st+mood,()=>`<div class="bub">${g.st==='done'?`<div class="say"><i>${FACE[g.stars]}</i><span>${g.quick}</span></div>`:`<div class="o">${burger({bun:1,patty:OKP,...g.o})}${g.o.fries?fries(OKP):''}</div><div class="bar"><i></i></div>`}</div><div class="who">${person(g.look,mood)}</div>${g.pay?`<span class="coin">+${money(g.pay)}</span>`:''}`,g.st==='done'?g.quick:'Serve customer '+(i+1)+': '+orderText(g.o))){
+    if(put(el,g.id+g.st+mood,()=>`<div class="bub">${g.st==='done'?`<div class="say"><i>${FACE[g.stars]}</i><span>${quickText(g.quick,g.qi)}</span></div>`:`<div class="o">${burger({bun:1,patty:OKP,...g.o})}${g.o.fries?fries(OKP):''}</div><div class="bar"><i></i></div>`}</div><div class="who">${person(g.look,mood)}</div>${g.pay?`<span class="coin">+${money(g.pay)}</span>`:''}`,g.st==='done'?quickText(g.quick,g.qi):t.serveN(i+1,t.order(TOPS.filter(k=>g.o[k]).map(k=>t.name[k]),g.o.fries)))){
       el.disabled=g.st==='done';el.className='guest '+(g.st==='wait'?'can':'');if(el.dataset.g!=g.id){el.dataset.g=g.id;el.classList.add('in')}}
     if(g.st==='wait'){const b=el.querySelector('.bar i');b.style.transform=`scaleX(${f})`;b.style.background=f>.5?'#1f8a3b':f>.25?'#f08c00':'#d92b21'}
   });
-  $('line').hidden=!S.line.length;if(S.line.length)txt($('line'),'+'+S.line.length+' in line');
+  $('line').hidden=!S.line.length;if(S.line.length)txt($('line'),t.inLine(S.line.length));
   gEl.forEach((el,i)=>{const p=S.grill[i];
-    if(!p){put(el,'e'+(S.stock.patty>0?S.stock.patty:'x'),()=>`<span class="hint">${S.stock.patty>0?'Add patty<br>'+S.stock.patty+' left':'No patties'}</span>`,'Grill slot '+(i+1)+', empty. Add patty');cls(el,'done',0);cls(el,'burn',0);return}
-    const t=p.side?p.b:p.a;drawCook(el,t,CONFIG.patty,()=>pattyTop(t,p.side),p.side?'Lift':'Flip','p'+p.side)});
+    if(!p){put(el,'e'+(S.stock.patty>0?S.stock.patty:'x'),()=>`<span class="hint">${S.stock.patty>0?t.addPatty(S.stock.patty):t.noPatty}</span>`,t.grillN(i+1));cls(el,'done',0);cls(el,'burn',0);return}
+    const c=p.side?p.b:p.a;drawCook(el,c,CONFIG.patty,()=>pattyTop(c,p.side),p.side?t.lift:t.flip,'p'+p.side)});
   fEl.forEach((el,i)=>{const f=S.fry[i];el.disabled=!hasFries();
-    if(!f){const k=!hasFries()?'Fries start day '+CONFIG.friesFrom:S.stock.potato>0?'Add fries<br>'+S.stock.potato+' left':'No potatoes';put(el,k,()=>`<span class="hint">${k}</span>`,'Fryer basket '+(i+1)+', empty');cls(el,'done',0);cls(el,'burn',0);return}
-    drawCook(el,f.t,CONFIG.fries,()=>basket(f.t),'Lift','f')});
-  for(const k in bEl){const el=bEl[k],n=S.stock[k];put(el,k+n,()=>ICON[k]()+`<span>${NAMES[k]} ${n}</span>`,NAMES[k]+', '+n+' left');cls(el,'out',!n&&!S.trays[S.sel][k]);cls(el,'on',S.trays[S.sel][k])}
-  tEl.forEach((el,i)=>{const t=S.trays[i];cls(el,'sel',S.sel===i);el.setAttribute('aria-pressed',S.sel===i);xEl[i].hidden=trayEmpty(t);
-    put(el,JSON.stringify(t)+(S.sel===i),()=>`<span class="t">${trayEmpty(t)?`<span>${S.sel===i?'Building here':'Tap to use'}</span>`:(trayCost(t)-(t.fries?CONFIG.cost.potato:0)?burger(t):'')+(t.fries?fries(t.fries):'')}</span>`,'Tray '+(i+1))});
+    if(!f){const k=!hasFries()?t.friesStart(CONFIG.friesFrom):S.stock.potato>0?t.addFries(S.stock.potato):t.noPotato;put(el,k,()=>`<span class="hint">${k}</span>`,t.fryN(i+1));cls(el,'done',0);cls(el,'burn',0);return}
+    drawCook(el,f.t,CONFIG.fries,()=>basket(f.t),t.lift,'f')});
+  for(const k in bEl){const el=bEl[k],n=S.stock[k];put(el,k+n,()=>ICON[k]()+`<span>${t.name[k]} ${n}</span>`,t.binN(t.name[k],n));cls(el,'out',!n&&!S.trays[S.sel][k]);cls(el,'on',S.trays[S.sel][k])}
+  tEl.forEach((el,i)=>{const y=S.trays[i];cls(el,'sel',S.sel===i);el.setAttribute('aria-pressed',S.sel===i);xEl[i].hidden=trayEmpty(y);
+    put(el,JSON.stringify(y)+(S.sel===i),()=>`<span class="t">${trayEmpty(y)?`<span>${S.sel===i?t.here:t.use}</span>`:(trayCost(y)-(y.fries?CONFIG.cost.potato:0)?burger(y):'')+(y.fries?fries(y.fries):'')}</span>`,t.trayN(i+1))});
   drawMsg();
 }
 
@@ -526,23 +615,23 @@ function draw(){
 let note='',noteT=0,glowEl=null;
 function say(s){note=s;noteT=performance.now()+2600}
 function lesson(){
-  const g=S.slots.find(g=>g&&g.st==='wait');if(!g)return ['Here comes your first customer.',null];
-  const ti=S.trays.findIndex(t=>t.patty),pi=S.grill.findIndex(Boolean),p=S.grill[pi],t=S.trays[S.sel],C=CONFIG.patty;
-  if(ti>=0&&ti!==S.sel)return ['Select the tray with the patty.',tEl[ti]];
+  const g=S.slots.find(g=>g&&g.st==='wait');if(!g)return [t.tComes,null];
+  const ti=S.trays.findIndex(y=>y.patty),pi=S.grill.findIndex(Boolean),p=S.grill[pi],tr=S.trays[S.sel],C=CONFIG.patty;
+  if(ti>=0&&ti!==S.sel)return [t.tSel,tEl[ti]];
   if(p&&ti<0){const s=p.side?p.b:p.a;
-    if(s>=C.char)return ['That one is charcoal. Tap it to bin it and start again.',gEl[pi]];
-    if(s>=C.done)return p.side?['Ring is green: tap to lift the patty onto your tray.',gEl[pi]]:['Ring is green: tap to flip the patty.',gEl[pi]]}
-  if(!p&&ti<0)return ['Tap a grill slot to start a patty.',gEl[0]];
+    if(s>=C.char)return [t.tChar,gEl[pi]];
+    if(s>=C.done)return p.side?[t.tLift,gEl[pi]]:[t.tFlip,gEl[pi]]}
+  if(!p&&ti<0)return [t.tStart,gEl[0]];
   for(const k of ['bun',...TOPS]){const w=k==='bun'?1:g.o[k];
-    if(w&&!t[k]&&S.stock[k])return [k==='bun'?'While it cooks, tap the bun to start the burger.':'The order bubble shows '+k+'. Add it.',bEl[k]];
-    if(!w&&t[k])return ['This order has no '+k+'. Tap it again to take it off.',bEl[k]]}
-  if(ti<0)return ['Wait for the ring to turn green.',null];
-  return ['The tray matches the order. Tap the customer to serve it.',cEl[S.slots.indexOf(g)]];
+    if(w&&!tr[k]&&S.stock[k])return [k==='bun'?t.tBun:t.tAdd(t.item('',k)),bEl[k]];
+    if(!w&&tr[k])return [t.tOff(t.item('',k)),bEl[k]]}
+  if(ti<0)return [t.tWait,null];
+  return [t.tServe,cEl[S.slots.indexOf(g)]];
 }
 function drawMsg(){
   let m='',btn='',fn='',gl=null;
-  if(S.tut){[m,gl]=lesson();btn='Skip tutorial';fn='skip';if(performance.now()<noteT&&note)m=note}
-  else if(!canMake()&&S.slots.some(g=>g&&g.st==='wait')){m='Sold out: you cannot make another burger.';btn='Close early';fn='closeEarly'}
+  if(S.tut){[m,gl]=lesson();btn=t.skip;fn='skip';if(performance.now()<noteT&&note)m=note}
+  else if(!canMake()&&S.slots.some(g=>g&&g.st==='wait')){m=t.sold;btn=t.early;fn='closeEarly'}
   else if(performance.now()<noteT)m=note;
   const el=$('msg');if(glowEl!==gl){glowEl?.classList.remove('glow');glowEl=gl}
   gl?.classList.add('glow');
@@ -558,15 +647,23 @@ function show(v){
   if(v==='play'){glowEl?.classList.remove('glow');glowEl=null;note='';draw()}
 }
 let sure=false;
-function drawTitle(){const d=readSave();sure=false;$('cont').hidden=!d;$('new').textContent='New game';$('new').className='big'+(d?' alt':'');
-  if(d)$('cont').textContent='Continue day '+d.S.day}
-const goalText=()=>`Goal by day ${CONFIG.days}: ${CONFIG.goalStars.toFixed(1)} stars and ${money(CONFIG.goalCash)}`;
+function setLang(l){
+  lang=l;t=TEXT[l];document.documentElement.lang=t.html;document.title=t.title.replace('\u200b','');
+  for(const e of document.querySelectorAll('[data-t]'))e.textContent=t[e.dataset.t];
+  for(const b of document.querySelectorAll('#langs button'))b.setAttribute('aria-pressed',b.dataset.l===l);
+  xEl.forEach((x,i)=>x.setAttribute('aria-label',t.tossN(i+1)));
+  $('pause').setAttribute('aria-label',t.pause);$('hero').firstChild.setAttribute('aria-label',t.hero);drawMute();
+}
+$('langs').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;setLang(b.dataset.l);store.set('burger-rush-lang',lang);drawTitle()});
+function drawTitle(){const d=readSave();sure=false;$('cont').hidden=!d;$('new').textContent=t.newG;$('new').className='big'+(d?' alt':'');
+  if(d)$('cont').textContent=t.cont(d.S.day)}
+const goalText=()=>t.goal(CONFIG.goalStars.toFixed(1),money(CONFIG.goalCash));
 function drawShop(){
-  $('shopH').textContent='Day '+S.day+': morning shop';
-  $('shopP').textContent=`Expect about ${plural(crowd(),'customer')}, one burger each. `+(hasFries()?'Over half add fries. ':'No fries until tomorrow. ')+'Roughly half want each topping.';
-  $('shopG').innerHTML=`<span class="stars" style="color:#8f1710">★</span> ${rep1().toFixed(1)} reputation<br>${goalText()}`;
+  $('shopH').textContent=t.shopH(S.day);
+  $('shopP').textContent=t.shopP(crowd(),hasFries());
+  $('shopG').innerHTML=`<span class="stars" style="color:#8f1710">★</span> ${t.repNow(rep1().toFixed(1))}<br>${goalText()}`;
   const ks=Object.keys(CONFIG.cost);
-  $('shelf').innerHTML=ks.map(k=>`<div class="item">${ICON[k]()}<div><h3>${NAMES[k]} ${money(CONFIG.cost[k]).replace(/\.(\d)$/,'.$10')}</h3><small>${CONFIG.fresh.includes(k)?'Fresh: leftovers binned tonight':'Keeps. '+S.stock[k]+' in stock'}</small></div>${k==='potato'&&!hasFries()?`<p style="grid-column:1/-1;line-height:44px">For fries, from day ${CONFIG.friesFrom}</p></div>`:`<div class="step"><button id="less-${k}" data-k="${k}" data-n="-1" aria-label="One fewer ${k}">−</button><output id="n-${k}"></output><button id="more-${k}" data-k="${k}" data-n="1" aria-label="One more ${k}">+</button><button class="five" id="five-${k}" data-k="${k}" data-n="5" aria-label="Five more ${k}">+5</button></div></div>`}`).join('');
+  $('shelf').innerHTML=ks.map(k=>`<div class="item">${ICON[k]()}<div><h3>${t.name[k]} ${money(CONFIG.cost[k]).replace(/\.(\d)$/,'.$10')}</h3><small>${CONFIG.fresh.includes(k)?t.fresh:t.keeps(S.stock[k])}</small></div>${k==='potato'&&!hasFries()?`<p style="grid-column:1/-1;line-height:44px">${t.friesDay(CONFIG.friesFrom)}</p></div>`:`<div class="step"><button id="less-${k}" data-k="${k}" data-n="-1" aria-label="${t.less(t.item('',k))}">−</button><output id="n-${k}"></output><button id="more-${k}" data-k="${k}" data-n="1" aria-label="${t.more(t.item('',k))}">+</button><button class="five" id="five-${k}" data-k="${k}" data-n="5" aria-label="${t.five(t.item('',k))}">+5</button></div></div>`}`).join('');
   bill();
 }
 function bill(){
@@ -574,32 +671,32 @@ function bill(){
   for(const k in CONFIG.cost){const o=$('n-'+k);if(!o)continue;o.textContent=S.cart[k]||0;$('less-'+k).disabled=!S.cart[k];$('more-'+k).disabled=left<CONFIG.cost[k];$('five-'+k).disabled=left<CONFIG.cost[k]*5}
   const ok=['bun','patty'].every(k=>S.stock[k]+(S.cart[k]||0)>0);
   $('open').disabled=!ok;
-  $('bill').innerHTML=`Spending <b>${money(c)}</b>, leaves <b>${money(left)}</b><br>${ok?'Rent tonight is '+money(CONFIG.rent):'Buy at least one bun and one patty to open'}`;
+  $('bill').innerHTML=`${t.spend(`<b>${money(c)}</b>`,`<b>${money(left)}</b>`)}<br>${ok?t.rentT(money(CONFIG.rent)):t.needBoth}`;
 }
 $('shelf').addEventListener('click',e=>{const b=e.target.closest('button');if(!b||b.disabled)return;const k=b.dataset.k;S.cart[k]=Math.max(0,(S.cart[k]||0)+ +b.dataset.n);if(cartCost()>S.cash)S.cart[k]-=+b.dataset.n;sfx.tick();bill()});
 function drawReview(){
   const L=S.log,rs=S.reviews.slice(L.from),net=r2(L.rev+L.tips-L.bought-CONFIG.rent),r=rep1();
-  $('revH').textContent='Day '+S.day+': closing time';
-  const d=rep()-L.rep;$('revRep').innerHTML=`<span class="stars" style="color:#8f1710">★</span> Reputation ${r.toFixed(1)}${Math.abs(d)>=.05?(d>0?', up from ':', down from ')+(Math.floor(L.rep*10+1e-6)/10).toFixed(1):''}`;
+  $('revH').textContent=t.revH(S.day);
+  const d=rep()-L.rep;$('revRep').innerHTML=`<span class="stars" style="color:#8f1710">★</span> ${t.repIs(r.toFixed(1))}${Math.abs(d)>=.05?t[d>0?'up':'down']((Math.floor(L.rep*10+1e-6)/10).toFixed(1)):''}`;
   const row=(a,b,c='')=>`<div class="${c}"><span>${a}</span><span>${b}</span></div>`;
-  $('rcpt').innerHTML=row('Food sales',money(L.rev))+row('Tips',money(L.tips))+row('Ingredients bought',money(-L.bought))+row('Rent',money(-CONFIG.rent))+row(net<0?'Loss':'Profit',money(net),'sum')+row('Cash in the till',money(S.cash))+row('Food wasted (already paid for)',money(L.waste),'note');
+  $('rcpt').innerHTML=row(t.sales,money(L.rev))+row(t.tips,money(L.tips))+row(t.bought,money(-L.bought))+row(t.rent,money(-CONFIG.rent))+row(net<0?t.loss:t.profit,money(net),'sum')+row(t.till,money(S.cash))+row(t.wasted,money(L.waste),'note');
   const n={};for(const x of rs)if(x.issue)n[x.issue]=(n[x.issue]||0)+1;
   const top=Object.keys(n).sort((a,b)=>n[b]-n[a])[0];
-  $('tip').innerHTML=top?`<h3>Top complaint: ${TIPS[top][0].toLowerCase()} (${n[top]} of ${rs.length})</h3><p>${TIPS[top][1]}</p>`:'<h3>No complaints today</h3><p>Keep doing exactly this. Tomorrow will be busier.</p>';
+  $('tip').innerHTML=top?`<h3>${t.topC(t.tipsFor[top][0],n[top],rs.length)}</h3><p>${t.tipsFor[top][1]}</p>`:`<h3>${t.noneH}</h3><p>${t.noneP}</p>`;
   $('revs').innerHTML=rs.map(reviewCard).join('');
   $('revG').textContent=goalText();
-  $('next').textContent=broke()||S.day>=CONFIG.days?'See how it ended':'Start day '+(S.day+1);
+  $('next').textContent=broke()||S.day>=CONFIG.days?t.seeEnd:t.next(S.day+1);
 }
-const reviewCard=x=>`<div class="rev">${person(x.look,x.stars>3?0:x.stars>2?1:2)}<div>${starRow(x.stars)}<p>${x.text}</p></div></div>`;
+const reviewCard=x=>`<div class="rev">${person(x.look,x.stars>3?0:x.stars>2?1:2)}<div>${starRow(x.stars)}<p>${reviewText(x)}</p></div></div>`;
 function drawEnd(){
   const r=rep1(),a=rep()>=CONFIG.goalStars,b=S.cash>=CONFIG.goalCash;
-  $('endH').textContent=S.win?'Best burgers in town!':S.lost?'The diner has closed':a||b?'So close!':'The week is over';
-  $('endP').textContent=S.win?'You hit both goals. The line is already forming for next week.':S.lost?S.lost+' Buy only what you expect to sell, and keep a little cash back.':
-    !a&&!b?`You missed both goals: ${CONFIG.goalStars.toFixed(1)} stars and ${money(CONFIG.goalCash)}.`:!a?`You made the money, but missed the ${CONFIG.goalStars.toFixed(1)}-star goal.`:`Customers love you, but you missed the ${money(CONFIG.goalCash)} goal by ${money(r2(CONFIG.goalCash-S.cash))}.`;
-  $('endF').innerHTML=`<div><b>${money(S.cash)}</b>Final cash</div><div><b>${r.toFixed(1)}</b>Star reputation</div><div><b>${S.served}</b>Customers served</div>`;
+  $('endH').textContent=S.win?t.winH:S.lost?t.lostH:a||b?t.closeH:t.overH;
+  $('endP').textContent=S.win?t.winP:S.lost?(t[S.lost]||S.lost)+t.lostP:
+    !a&&!b?t.missBoth(CONFIG.goalStars.toFixed(1),money(CONFIG.goalCash)):!a?t.missStar(CONFIG.goalStars.toFixed(1)):t.missCash(money(CONFIG.goalCash),money(r2(CONFIG.goalCash-S.cash)));
+  $('endF').innerHTML=`<div><b>${money(S.cash)}</b>${t.fCash}</div><div><b>${r.toFixed(1)}</b>${t.fRep}</div><div><b>${S.served}</b>${t.fServed}</div>`;
   const best=[...S.reviews].sort((x,y)=>y.stars-x.stars||!!x.issue-!!y.issue)[0];
-  $('endB').innerHTML=best?'<h2 style="font-size:22px;margin-bottom:8px">Your best review</h2>'+reviewCard(best):'';
-  $('again').hidden=!!S.win;$('again').textContent='Retry day '+start.day;$('fresh').className='big'+(S.win?'':' alt');
+  $('endB').innerHTML=best?'<h2 style="font-size:22px;margin-bottom:8px">'+t.best+'</h2>'+reviewCard(best):'';
+  $('again').hidden=!!S.win;$('again').textContent=t.retry(start.day);$('fresh').className='big'+(S.win?'':' alt');
 }
 
 /* ---------- sound ---------- */
@@ -612,12 +709,12 @@ function audio(){
 function hum(v){if(humG&&AC)humG.gain.setTargetAtTime(muted?0:v,AC.currentTime,.08)}
 function tone(f,d=.1,w=0,type='triangle',v=.13,to=0){if(!AC||muted||AC.state!=='running')return;const o=AC.createOscillator(),g=AC.createGain(),t=AC.currentTime+w;o.type=type;o.frequency.setValueAtTime(f,t);if(to)o.frequency.exponentialRampToValueAtTime(to,t+d);g.gain.setValueAtTime(v,t);g.gain.exponentialRampToValueAtTime(.001,t+d);o.connect(g);g.connect(AC.destination);o.start(t);o.stop(t+d)}
 const sfx={tick:()=>tone(520,.06),drop:()=>tone(200,.12,0,'triangle',.18,110),flip:()=>tone(300,.14,0,'triangle',.14,640),pop:()=>tone(420,.1,0,'sine',.18,860),ding:()=>tone(1180,.22,0,'sine',.09),warn:()=>{tone(330,.09,0,'square',.05);tone(330,.09,.13,'square',.05)},bell:()=>{tone(880,.2,0,'sine',.08);tone(1108,.25,.09,'sine',.08)},coin:()=>{tone(988,.08,0,'square',.05);tone(1319,.25,.08,'square',.05)},bad:()=>tone(170,.16,0,'square',.05,110),sad:()=>{tone(392,.16);tone(294,.3,.15)},win:()=>[523,659,784,1047].forEach((f,i)=>tone(f,.25,i*.13))};
-function drawMute(){$('mute').setAttribute('aria-label',muted?'Turn sound on':'Turn sound off');$('mute').innerHTML=`<svg width="26" height="26" viewBox="0 0 24 24" fill="currentColor" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 9h4l5-4v14l-5-4H4z" stroke-linejoin="round"/>${muted?'<path d="M17 9l5 6M22 9l-5 6"/>':'<path d="M17 9q2 3 0 6M20 6q4 6 0 12" fill="none"/>'}</svg>`}
+function drawMute(){$('mute').setAttribute('aria-label',muted?t.soundOn:t.soundOff);$('mute').innerHTML=`<svg width="26" height="26" viewBox="0 0 24 24" fill="currentColor" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 9h4l5-4v14l-5-4H4z" stroke-linejoin="round"/>${muted?'<path d="M17 9l5 6M22 9l-5 6"/>':'<path d="M17 9q2 3 0 6M20 6q4 6 0 12" fill="none"/>'}</svg>`}
 addEventListener('click',()=>{audio();if(AC?.state==='suspended')AC.resume()},true);
 
 /* ---------- controls and loop ---------- */
 function pause(on){if(!S||S.phase!=='open'||view!=='play')return;paused=on;$('paused').hidden=!on;if(on){hum(0);$('resume').focus()}}
-$('new').addEventListener('click',()=>{if(readSave()&&!sure){sure=true;$('new').textContent='Erase save and start?';return}newGame()});
+$('new').addEventListener('click',()=>{if(readSave()&&!sure){sure=true;$('new').textContent=t.erase;return}newGame()});
 $('cont').addEventListener('click',()=>{const d=readSave();if(!d)return drawTitle();({S,start}=d);show(S.phase==='review'?'review':'shop')});
 $('open').addEventListener('click',openDay);
 $('next').addEventListener('click',nextDay);
@@ -635,9 +732,9 @@ function frame(now){
   requestAnimationFrame(frame);
 }
 /* small handle for playtesting from the console */
-const game=window.burgerRush={CONFIG,act,step,draw,judge,newGame,openDay,nextDay,rep,crowd,canMake,manual:false,get S(){return S},set S(v){S=v}};
+const game=window.burgerRush={CONFIG,TEXT,reviewText,quickText,act,step,draw,judge,newGame,openDay,nextDay,rep,crowd,canMake,manual:false,get S(){return S},set S(v){S=v}};
 function boot(d){
-  muted=store.get('burger-rush-muted')==='1';drawMute();
+  muted=store.get('burger-rush-muted')==='1';setLang(lang);
   if(d&&d.S&&d.start){S=d.S;start=d.start;show(S.phase==='open'?'play':S.phase);if(S.phase==='open')pause(true)}else show('title');
   requestAnimationFrame(t=>{last=t;frame(t)});
 }
